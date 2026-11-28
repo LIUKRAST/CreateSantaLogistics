@@ -29,6 +29,7 @@ import net.minecraft.data.loot.LootTableProvider;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Container;
 import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,6 +59,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Predicate;
 
 @Mod(SantaConstants.MOD_ID)
 public class Santa {
@@ -170,51 +172,35 @@ public class Santa {
         Map.Entry<BlockPos, String> target = ordered.get(k);
         BlockPos pos = target.getKey();
         String address = target.getValue();
-        SantaDockBlockEntity blockEntity = (SantaDockBlockEntity) level.getBlockEntity(pos);
-        if (blockEntity == null) return;
+        // A dock broken during the night stays in the list until morning: something else may stand there now
+        if (!(level.getBlockEntity(pos) instanceof SantaDockBlockEntity blockEntity)) return;
         var container = SantaContainer.get(level);
-        int jNotEmpty = 0;
-        int itemsMoved = 0;
-        for (int i = 0; i < container.getContainerSize(); i++) {
-            if (itemsMoved == SantaConfig.MAX_PACKAGES_PER_DELIVERY.get()) break;
+        int max = SantaConfig.MAX_PACKAGES_PER_DELIVERY.get();
+        // Deliver: Santa's packages for this address go into the dock
+        movePackages(container, blockEntity, max, stack -> PackageItem.getAddress(stack).equals(address));
+        // Collect: everything addressed elsewhere goes back to Santa
+        movePackages(blockEntity, container, max, stack -> !PackageItem.getAddress(stack).equals(address));
+    }
 
-            ItemStack stack = container.getItem(i);
-            if (!PackageItem.getAddress(stack).equals(address)) continue;
-
-            container.removeItemNoUpdate(i);
-
-            for (int j = jNotEmpty; j < blockEntity.getContainerSize(); j++) {
-                if (!blockEntity.getItem(j).isEmpty()) {
-                    jNotEmpty = j;
-                    continue;
-                }
-                blockEntity.setItem(j, stack.copy());
-                itemsMoved++;
-                break;
-            }
+    /**
+     * Moves up to {@code max} non-empty stacks matching {@code filter} from {@code from} into empty slots of {@code to}.
+     * A stack leaves {@code from} only once a free slot for it is found, so nothing is lost when {@code to} is full.
+     */
+    private static void movePackages(Container from, Container to, int max, Predicate<ItemStack> filter) {
+        int moved = 0;
+        int freeSlot = 0;
+        for (int i = 0; i < from.getContainerSize() && moved < max; i++) {
+            ItemStack stack = from.getItem(i);
+            if (stack.isEmpty() || !filter.test(stack)) continue;
+            while (freeSlot < to.getContainerSize() && !to.getItem(freeSlot).isEmpty()) freeSlot++;
+            if (freeSlot >= to.getContainerSize()) break;
+            to.setItem(freeSlot, from.removeItemNoUpdate(i));
+            moved++;
         }
-        container.setChanged();
-        itemsMoved = 0;
-        jNotEmpty = 0;
-        for (int i = 0; i < blockEntity.getContainerSize(); i++) {
-            if (itemsMoved == SantaConfig.MAX_PACKAGES_PER_DELIVERY.get()) break;
-
-            ItemStack stack = blockEntity.getItem(i);
-            if (PackageItem.getAddress(stack).equals(address)) continue;
-
-            blockEntity.removeItemNoUpdate(i);
-
-            for (int j = jNotEmpty; j < container.getContainerSize(); j++) {
-                if (!container.getItem(j).isEmpty()) {
-                    jNotEmpty = j;
-                    continue;
-                }
-                container.setItem(j, stack.copy());
-                itemsMoved++;
-                break;
-            }
+        if (moved > 0) {
+            from.setChanged();
+            to.setChanged();
         }
-        blockEntity.setChanged();
     }
 
     public void loadPlayer(PlayerEvent.PlayerLoggedInEvent event) {
@@ -234,6 +220,11 @@ public class Santa {
 
     public void loadLevel(LevelEvent.Load event) {
         if(event.getLevel().isClientSide()) return;
+        if(event.getLevel() instanceof ServerLevel l && l.dimension() == ServerLevel.OVERWORLD) {
+            // Static, so they would otherwise carry over to the next world opened in the same game
+            firedNightStart = false;
+            firedNightEnd = false;
+        }
         if(!SantaConfig.AUTOMATICALLY_PLACE_SANTA_BASE.get()) return;
         ServerLevel level = (ServerLevel) event.getLevel();
         if(!level.getServer().getWorldData().worldGenOptions().generateStructures()) return;

@@ -1,5 +1,6 @@
 package net.liukrast.santa.network.protocol.game;
 
+import net.liukrast.santa.world.inventory.SantaDockMenu;
 import com.simibubi.create.content.logistics.packagerLink.WiFiEffectPacket;
 import net.liukrast.santa.SantaConstants;
 import net.liukrast.santa.registry.SantaBlocks;
@@ -16,6 +17,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
 public record SantaDockConfirmInfoPacket(String address, BlockPos pos) implements CustomPacketPayload {
+    public static final int MAX_ADDRESS_LENGTH = 256;
     public static final Type<SantaDockConfirmInfoPacket> PACKET_TYPE = new Type<>(SantaConstants.id("santa_dock_confirm_info"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SantaDockConfirmInfoPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, SantaDockConfirmInfoPacket::address,
@@ -31,6 +33,9 @@ public record SantaDockConfirmInfoPacket(String address, BlockPos pos) implement
     public void handle(IPayloadContext context) {
         var player = context.player();
         ServerLevel level = (ServerLevel) player.level();
+        // Only the player with this dock's menu open can rename it; this also keeps clients from loading chunks anywhere
+        if(!(player.containerMenu instanceof SantaDockMenu menu) || !menu.pos.equals(pos)) return;
+        if(address.length() > MAX_ADDRESS_LENGTH) return;
         if(!(level.getBlockEntity(pos) instanceof SantaDockBlockEntity be)) return;
         if(level.dimension() != ServerLevel.OVERWORLD) {
             level.setBlock(pos, SantaBlocks.SANTA_DOCK.get().defaultBlockState().setValue(SantaDockBlock.STATE, SantaDockBlock.State.ERROR), 3);

@@ -8,22 +8,12 @@
   "compatibilityLevel": "JAVA_21",
   "mixins": [
 	"AllFluidsAccessor",
-	"FlowSource$FluidHandlerMixin",
-	"FlowSourceAccessor",
-	"FluidPropagatorMixin",
-	"GoggleOverlayRendererMixin",
-	"KineticBlockEntityAccessor",
-	"PackageItemMixin",
-	"PackagerItemHandlerMixin",
-	"PumpBlockEntityMixin",
-	"SawBlockEntityMixin",
 	"ScrollValueBehaviourAccessor",
-	"ScrollValueRendererMixin",
-	"ValueSettingsClientMixin",
 	"ValueSettingsInputHandlerMixin"
   ],
   "client": [
-	"WifiEffectPacketMixin"
+	"ScrollValueRendererMixin",
+	"ValueSettingsClientMixin"
   ],
   "injectors": {
 	"defaultRequire": 1

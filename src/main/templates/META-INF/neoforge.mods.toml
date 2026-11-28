@@ -36,5 +36,12 @@ side = "BOTH"
 modId = "create"
 type = "required"
 versionRange = "${create_version_range}"
+ordering = "AFTER"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "deployer"
+type = "required"
+versionRange = "${deployer_version_range}"
 ordering = "NONE"
 side = "BOTH"

@@ -1,5 +1,6 @@
 package net.liukrast.santa.network.protocol.game;
 
+import net.liukrast.santa.world.inventory.RoboElfMenu;
 import net.liukrast.santa.SantaConstants;
 import net.liukrast.santa.world.entity.RoboElf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -31,6 +32,8 @@ public record RoboElfCraftPacket(int entityId, int craftIndex, int amount) imple
         ServerLevel level = player.serverLevel();
         Entity entity = level.getEntity(entityId);
         if(entity == null || !entity.isAlive() || !(entity instanceof RoboElf roboElf)) return;
+        // Only the player trading with this elf, through its menu, can queue work
+        if(!(player.containerMenu instanceof RoboElfMenu menu) || menu.entity != roboElf) return;
         roboElf.enqueueWork(craftIndex, amount, player);
     }
 }

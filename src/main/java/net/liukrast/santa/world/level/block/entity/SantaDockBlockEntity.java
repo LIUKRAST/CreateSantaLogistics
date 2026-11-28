@@ -1,8 +1,8 @@
 package net.liukrast.santa.world.level.block.entity;
 
-import com.simibubi.create.AllSoundEvents;
 import com.simibubi.create.api.equipment.goggles.IHaveGoggleInformation;
-import com.simibubi.create.content.logistics.packagerLink.WiFiParticle;
+import com.simibubi.create.AllSoundEvents;
+import net.liukrast.deployer.lib.logistics.WiFiParticleProvider;
 import net.liukrast.santa.SantaLang;
 import net.liukrast.santa.registry.SantaBlockEntityTypes;
 import net.liukrast.santa.world.inventory.SantaDockMenu;
@@ -38,7 +38,7 @@ import org.lwjgl.system.NonnullDefault;
 import java.util.List;
 
 @NonnullDefault
-public class SantaDockBlockEntity extends BaseContainerBlockEntity implements IHaveGoggleInformation {
+public class SantaDockBlockEntity extends BaseContainerBlockEntity implements IHaveGoggleInformation, WiFiParticleProvider {
     private SantaDocks.AddStatus status = SantaDocks.AddStatus.SUCCESS;
 
     /* CONTAINER */
@@ -191,12 +191,5 @@ public class SantaDockBlockEntity extends BaseContainerBlockEntity implements IH
         setChanged();
         if (level instanceof ServerLevel serverLevel)
             serverLevel.getChunkSource().blockChanged(getBlockPos());
-    }
-
-    public void playEffect() {
-        var pos = this.worldPosition;
-        AllSoundEvents.STOCK_LINK.playAt(level, worldPosition, 1.0f, 1.0f, false);
-        assert level != null;
-        level.addParticle(new WiFiParticle.Data(), pos.getX(), pos.getY()+0.75f, pos.getZ()+0.5f, 1, 1, 1);
     }
 }

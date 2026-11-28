@@ -10,7 +10,7 @@ import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.foundation.utility.CreateLang;
 import net.createmod.catnip.lang.LangBuilder;
 import net.createmod.catnip.math.VecHelper;
-import net.liukrast.santa.DeployerGoggleInformation;
+import net.liukrast.deployer.lib.helper.client.DeployerGoggleInformation;
 import net.liukrast.santa.SantaConfig;
 import net.liukrast.santa.SantaConstants;
 import net.liukrast.santa.SantaLang;
@@ -296,7 +296,8 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
                 if(index < 0 || index >= DATAFIXER_TRADES.size()) continue;
                 info = DATAFIXER_TRADES.get(index);
             } else {
-                Optional<QueueEntry> opt = QueueEntry.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), entry.getCompound("Entry"))
+                // Saved as "Value"; up to 1.0.2 it was read back from "Entry", so the queue was lost on every reload
+                Optional<QueueEntry> opt = QueueEntry.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), entry.getCompound(entry.contains("Value") ? "Value" : "Entry"))
                         .resultOrPartial((error) -> SantaConstants.LOGGER.error("Tried to load invalid item: '{}'", error));
                 if(opt.isEmpty()) continue;
                 info = opt.get();
@@ -478,7 +479,7 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
     }
 
     public void enqueueWork(int craftIndex, int amount, Player player) {
-        if(queue.size()+crafted.size()+amount >= MAX_QUEUE) return;
+        if(amount <= 0 || amount > MAX_QUEUE || queue.size()+crafted.size()+amount > MAX_QUEUE) return;
         var list = level().getRecipeManager().getAllRecipesFor(SantaRecipeTypes.ROBO_ELF_TRADING.get());
         if(craftIndex < 0 || craftIndex >= list.size()) return;
         RoboElfTradingRecipe info = list.get(craftIndex).value();

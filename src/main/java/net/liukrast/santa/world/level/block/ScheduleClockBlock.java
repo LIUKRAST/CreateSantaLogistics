@@ -1,7 +1,7 @@
 package net.liukrast.santa.world.level.block;
 
 import net.liukrast.multipart.block.AbstractFacingMultipartBlock;
-import net.liukrast.santa.DeployerGoggleInformation;
+import net.liukrast.deployer.lib.helper.client.DeployerGoggleInformation;
 import net.liukrast.santa.SantaConstants;
 import net.liukrast.santa.SantaLang;
 import net.minecraft.ChatFormatting;

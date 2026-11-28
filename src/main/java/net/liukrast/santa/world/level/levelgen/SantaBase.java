@@ -159,6 +159,11 @@ public class SantaBase extends SavedData {
                 if (level.getChunkSource().hasChunk(cp.x, cp.z)) {
                     return false;
                 }
+                // hasChunk only knows loaded chunks: in a world that existed before the mod, explored chunks
+                // are on disk but unloaded, and the base would be placed over them
+                if (level.getChunkSource().chunkMap.read(cp).join().isPresent()) {
+                    return false;
+                }
             }
         }
         return true;

@@ -1,12 +1,10 @@
 package net.liukrast.santa;
 
 import com.simibubi.create.foundation.data.CreateRegistrate;
-import net.liukrast.santa.registry.SantaBlocks;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.world.level.block.Block;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -50,10 +48,6 @@ public class SantaConstants {
 
     public static CreateRegistrate registrate() {
         return REGISTRATE;
-    }
-
-    public static boolean fluidCapabilityExtension(Block block) {
-        return block == SantaBlocks.FROSTBURN_ENGINE.get();
     }
 
     public static <T> ResourceKey<T> registerKey(ResourceKey<? extends Registry<T>> registry, String name) {

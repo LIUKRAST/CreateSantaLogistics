@@ -140,10 +140,12 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
         if(!creative) temperature = (int)Mth.clamp(temperature + overclock.value* SantaConfig.FROSTBURN_TEMPERATURE_INCREASE.getAsDouble(), 0, cfgMax);
         assert level != null;
         if(temperature >= cfgMax && !level.isClientSide && !creative) explode();
-        sendData();
+        // The client smooths the temperature between updates, so twice a second is enough
+        if(level.getGameTime() % 10 == 0) sendData();
     }
 
     public void explode() {
+        temperature = 0;
         Vec3 pos = getBlockPos().getCenter();
         assert level != null;
         this.level.explode(null, new DamageSource(level.damageSources().damageTypes.getHolderOrThrow(DamageTypes.EXPLOSION), pos),

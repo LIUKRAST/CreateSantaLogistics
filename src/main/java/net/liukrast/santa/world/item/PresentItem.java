@@ -1,5 +1,7 @@
 package net.liukrast.santa.world.item;
 
+import net.liukrast.deployer.lib.logistics.packager.PackageCanBeHandled;
+import net.liukrast.deployer.lib.logistics.packager.PackageProvidesCustomContent;
 import com.simibubi.create.AllDamageTypes;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import com.simibubi.create.content.logistics.box.PackageStyles;
@@ -23,7 +25,7 @@ import java.util.List;
 import java.util.Random;
 
 @NonnullDefault
-public class PresentItem extends PackageItem {
+public class PresentItem extends PackageItem implements PackageProvidesCustomContent, PackageCanBeHandled {
     private static final Random STYLE_PICKER = new Random();
     public PresentItem(Properties properties, PackageStyles.PackageStyle style) {
         super(properties, style);
@@ -56,6 +58,17 @@ public class PresentItem extends PackageItem {
         ItemStack box = pool.get(STYLE_PICKER.nextInt(pool.size())).toStack();
         box.set(SantaDataComponentTypes.HIDDEN_CONTENTS.get(), ItemHelper.containerContentsFromHandler(stacks));
         return box;
+    }
+
+    @Override
+    public ItemStackHandler getCustomContents(ItemStack box) {
+        return getContents(box);
+    }
+
+    /** Packagers and saws never unwrap presents: only the addressee can open them. */
+    @Override
+    public boolean canBeHandled(ItemStack box) {
+        return false;
     }
 
     public static ItemStackHandler getContents(ItemStack box) {

@@ -37,7 +37,8 @@ public class SantaContainer extends SavedData implements Container {
 
     @Override
     public boolean isEmpty() {
-        return items.isEmpty();
+        for(ItemStack stack : items) if(!stack.isEmpty()) return false;
+        return true;
     }
 
     @Override
@@ -79,6 +80,7 @@ public class SantaContainer extends SavedData implements Container {
     @Override
     public void clearContent() {
         items.clear();
+        setDirty();
     }
 
     @Override

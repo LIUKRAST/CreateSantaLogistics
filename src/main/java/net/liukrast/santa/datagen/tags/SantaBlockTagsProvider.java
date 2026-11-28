@@ -1,5 +1,6 @@
 package net.liukrast.santa.datagen.tags;
 
+import net.liukrast.deployer.lib.registry.DeployerTags;
 import net.liukrast.santa.SantaConstants;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.minecraft.core.HolderLookup;
@@ -39,6 +40,7 @@ public class SantaBlockTagsProvider extends BlockTagsProvider {
         tag(Tags.Blocks.CLUSTERS).add(SantaBlocks.CRYOLITE_CLUSTER.get());
         pick.add(SantaBlocks.SANTA_VAULT_DOOR.get());
         pick.add(SantaBlocks.FROSTBURN_ENGINE.get());
-
+        // Pipes and pumps reach the engine's fluid tank even if a server turns off Deployer's blockCapabilityFix
+        tag(DeployerTags.Blocks.OVERRIDE_BLOCK_CAPABILITY_FIX).add(SantaBlocks.FROSTBURN_ENGINE.get());
     }
 }

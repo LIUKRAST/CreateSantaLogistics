@@ -3,6 +3,7 @@ package net.liukrast.santa;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.createmod.catnip.config.ui.BaseConfigScreen;
 import net.createmod.ponder.foundation.PonderIndex;
+import net.liukrast.santa.client.FrostburnEngineScrollValues;
 import net.liukrast.santa.client.renderer.entity.SleighRenderer;
 import net.liukrast.santa.registry.SantaBlockEntityTypes;
 import net.liukrast.santa.registry.SantaEntityTypes;
@@ -45,6 +46,11 @@ public class SantaClient {
             SleighRenderer.DOCKS = null;
             SleighRenderer.ORIGIN = null;
         }
+    }
+
+    @SubscribeEvent
+    public void clientTickPost(ClientTickEvent.Post event) {
+        FrostburnEngineScrollValues.tick();
     }
 
     @SubscribeEvent

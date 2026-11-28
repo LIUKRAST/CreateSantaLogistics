@@ -12,7 +12,7 @@
 	"ValueSettingsInputHandlerMixin"
   ],
   "client": [
-	"ScrollValueRendererMixin",
+	"ScrollValueRendererAccessor",
 	"ValueSettingsClientMixin"
   ],
   "injectors": {

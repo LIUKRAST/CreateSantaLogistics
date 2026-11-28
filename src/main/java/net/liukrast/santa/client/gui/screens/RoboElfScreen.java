@@ -212,11 +212,12 @@ public class RoboElfScreen extends AbstractSimiContainerScreen<RoboElfMenu> {
         int guiLeft = getGuiLeft();
         int guiTop = getGuiTop();
         if(inBox((int) mouseX, (int) mouseY,guiLeft+21, guiTop+19, 109, 18)) {
-            queueAmount = (int) Mth.clamp(queueAmount+scrollY, 1, 9);
+            // One step per scroll event: trackpads and smooth wheels (macOS) report deltas of 3 or more
+            queueAmount = Mth.clamp(queueAmount + (int) Math.signum(scrollY), 1, 9);
             reloadButton();
             return true;
         }
-        scroll = Math.clamp((int)(scroll-scrollY), 0, menu.getNumRecipes()-3);
+        scroll = Math.clamp(scroll - (int) Math.signum(scrollY), 0, Math.max(0, menu.getNumRecipes()-3));
         return true;
     }
 

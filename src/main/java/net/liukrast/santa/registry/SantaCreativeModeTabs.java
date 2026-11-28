@@ -1,6 +1,6 @@
 package net.liukrast.santa.registry;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -9,7 +9,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class SantaCreativeModeTabs {
     private SantaCreativeModeTabs() {}
-    private static final DeferredRegister<CreativeModeTab> REGISTER = SantaConstants.createDeferred(BuiltInRegistries.CREATIVE_MODE_TAB);
+    private static final DeferredRegister<CreativeModeTab> REGISTER = DeferredRegister.create(BuiltInRegistries.CREATIVE_MODE_TAB, Santa.CONSTANTS.getModId());
 
     static {
         REGISTER.register("main_tab", () -> CreativeModeTab.builder()
@@ -22,7 +22,7 @@ public class SantaCreativeModeTabs {
                     for(var entry : SantaItems.REGISTER.getEntries()) {
                         out.accept(entry.get());
                     }
-                    SantaConstants.getElements(BuiltInRegistries.FLUID).forEach(f -> out.accept(f.getBucket()));
+                    Santa.CONSTANTS.getElements(BuiltInRegistries.FLUID).forEach(f -> out.accept(f.getBucket()));
                 })
                 .build());
     }

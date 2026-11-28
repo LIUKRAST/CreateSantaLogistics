@@ -1,7 +1,7 @@
 package net.liukrast.santa.world.level.levelgen;
 
 import com.mojang.serialization.Codec;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.network.protocol.game.SantaPositionUpdatePacket;
 import net.liukrast.santa.world.level.block.SantaDocks;
 import net.minecraft.core.BlockPos;
@@ -52,7 +52,7 @@ public class SantaBase extends SavedData {
 
     private static SantaBase get(ServerLevel level) {
         return level.getDataStorage()
-                .computeIfAbsent(new Factory<>(SantaBase::new, SantaBase::load), SantaConstants.MOD_ID + "_santa_base");
+                .computeIfAbsent(new Factory<>(SantaBase::new, SantaBase::load), Santa.CONSTANTS.getModId() + "_santa_base");
     }
 
     public SantaBase() {}
@@ -74,18 +74,18 @@ public class SantaBase extends SavedData {
 
     public static SantaBase load(CompoundTag tag, HolderLookup.Provider registries) {
         var ops = registries.createSerializationContext(NbtOps.INSTANCE);
-        var opt = BlockPos.CODEC.optionalFieldOf("pos").codec().parse(ops, tag).resultOrPartial(SantaConstants.LOGGER::error).orElse(Optional.empty());
-        var flag = Codec.BOOL.fieldOf("flag").codec().parse(ops, tag).resultOrPartial(SantaConstants.LOGGER::error).orElse(false);
+        var opt = BlockPos.CODEC.optionalFieldOf("pos").codec().parse(ops, tag).resultOrPartial(Santa.CONSTANTS.getLogger()::error).orElse(Optional.empty());
+        var flag = Codec.BOOL.fieldOf("flag").codec().parse(ops, tag).resultOrPartial(Santa.CONSTANTS.getLogger()::error).orElse(false);
         return new SantaBase(opt.orElse(null), flag);
     }
 
     @Nullable
     public static BlockPos generate(ServerLevel level, @Nullable BlockPos user) {
-        SantaConstants.LOGGER.info("Santa Logistics is looking for a valid position to place santa's base. It may take a little longer, but it is only required once per world");
+        Santa.CONSTANTS.getLogger().info("Santa Logistics is looking for a valid position to place santa's base. It may take a little longer, but it is only required once per world");
         SantaBase base = get(level);
         if(user != null) {
             base.setPos(user);
-            SantaConstants.LOGGER.info("Santa base placed manually at {}", user);
+            Santa.CONSTANTS.getLogger().info("Santa base placed manually at {}", user);
             sendUpdate(level, user);
             return user;
         } else {
@@ -93,7 +93,7 @@ public class SantaBase extends SavedData {
             ChunkPos pos = SantaBase.findBiomeChunk(level, level.getChunk(spawn).getPos());
             if(pos == null) {
                 base.setFlag(true);
-                SantaConstants.LOGGER.error("Unable to spawn chunk automatically. Please choose a position to place santa's base via command");
+                Santa.CONSTANTS.getLogger().error("Unable to spawn chunk automatically. Please choose a position to place santa's base via command");
                 return null;
             }
             int x = pos.getBlockX(8);
@@ -105,13 +105,13 @@ public class SantaBase extends SavedData {
             base.setPos(pos1);
             BlockPos struct = pos1.offset(-24,-5,-9);
             sendUpdate(level, pos1);
-            Optional<StructureTemplate> template = level.getStructureManager().get(SantaConstants.id("santa_base"));
+            Optional<StructureTemplate> template = level.getStructureManager().get(Santa.CONSTANTS.id("santa_base"));
             if(template.isEmpty()) {
-                SantaConstants.LOGGER.error("Unable to find santa base structure file");
+                Santa.CONSTANTS.getLogger().error("Unable to find santa base structure file");
                 return null;
             }
             template.get().placeInWorld(level, struct, struct, new StructurePlaceSettings().setLiquidSettings(LiquidSettings.IGNORE_WATERLOGGING), StructureBlockEntity.createRandom(0), 2);
-            SantaConstants.LOGGER.info("Santa Logistics has placed correctly the structure");
+            Santa.CONSTANTS.getLogger().info("Santa Logistics has placed correctly the structure");
             return pos1;
         }
     }
@@ -128,7 +128,7 @@ public class SantaBase extends SavedData {
     public static ChunkPos findBiomeChunk(
             ServerLevel level,
             ChunkPos center) {
-        SantaConstants.LOGGER.info("Santa base finding started...");
+        Santa.CONSTANTS.getLogger().info("Santa base finding started...");
         int minRadius = 32;
         int maxRadius = 512;
         int step = 4;
@@ -143,12 +143,12 @@ public class SantaBase extends SavedData {
                     if (!areChunksNotGenerated(level, chunkPos)) continue;
                     backup = chunkPos;
                     if (!isSnowy(biome)) continue;
-                    SantaConstants.LOGGER.info("Found potential chunk {}", chunkPos);
+                    Santa.CONSTANTS.getLogger().info("Found potential chunk {}", chunkPos);
                     return chunkPos;
                 }
             }
         }
-        SantaConstants.LOGGER.info("No potential snowy chunk found, skipping to backup");
+        Santa.CONSTANTS.getLogger().info("No potential snowy chunk found, skipping to backup");
         return backup;
     }
 
@@ -177,13 +177,13 @@ public class SantaBase extends SavedData {
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         var ops = registries.createSerializationContext(NbtOps.INSTANCE);
         BlockPos.CODEC.optionalFieldOf("pos").codec().encodeStart(ops, Optional.ofNullable(pos))
-                .resultOrPartial(SantaConstants.LOGGER::error)
+                .resultOrPartial(Santa.CONSTANTS.getLogger()::error)
                 .ifPresent(encoded -> {
                     if(encoded instanceof CompoundTag compoundTag)
                         tag.merge(compoundTag);
                 });
         Codec.BOOL.fieldOf("flag").codec().encodeStart(ops, flag)
-                .resultOrPartial(SantaConstants.LOGGER::error)
+                .resultOrPartial(Santa.CONSTANTS.getLogger()::error)
                 .ifPresent(encoded -> {
                     if(encoded instanceof CompoundTag compoundTag)
                         tag.merge(compoundTag);

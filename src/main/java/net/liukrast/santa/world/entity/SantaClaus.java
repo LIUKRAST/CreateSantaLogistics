@@ -1,7 +1,7 @@
 package net.liukrast.santa.world.entity;
 
 import net.liukrast.deployer.lib.helper.client.DeployerGoggleInformation;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.SantaLang;
 import net.liukrast.santa.registry.SantaAttachmentTypes;
 import net.liukrast.santa.world.entity.ai.goal.SantaClausCollectFoodGoal;
@@ -159,22 +159,22 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
 
     public boolean shouldGoToSleigh() {
         long day = level().getDayTime() % 24000;
-        return day >= SantaConstants.NIGHT_START - SantaConstants.LEAVE_DURATION - 400 && !shouldBeGone();
+        return day >= Santa.NIGHT_START - Santa.LEAVE_DURATION - 400 && !shouldBeGone();
     }
 
     public boolean shouldGoToSleep() {
         long day = level().getDayTime() % 24000;
-        return day > SantaConstants.NIGHT_END + SantaConstants.LEAVE_DURATION && day < SantaConstants.NIGHT_END + SantaConstants.LEAVE_DURATION + 400 && !shouldBeSleeping();
+        return day > Santa.NIGHT_END + Santa.LEAVE_DURATION && day < Santa.NIGHT_END + Santa.LEAVE_DURATION + 400 && !shouldBeSleeping();
     }
 
     public boolean shouldBeSleeping() {
         long day = level().getDayTime() % 24000;
-        return day >= SantaConstants.NIGHT_END + SantaConstants.LEAVE_DURATION + 400 || day < SantaConstants.NIGHT_START - SantaConstants.LEAVE_DURATION - 6000;
+        return day >= Santa.NIGHT_END + Santa.LEAVE_DURATION + 400 || day < Santa.NIGHT_START - Santa.LEAVE_DURATION - 6000;
     }
 
     public boolean shouldBeGone() {
         long day = level().getDayTime() % 24000;
-        return day < SantaConstants.NIGHT_END + SantaConstants.LEAVE_DURATION && day >= SantaConstants.NIGHT_START - SantaConstants.LEAVE_DURATION;
+        return day < Santa.NIGHT_END + Santa.LEAVE_DURATION && day >= Santa.NIGHT_START - Santa.LEAVE_DURATION;
     }
 
     @Override

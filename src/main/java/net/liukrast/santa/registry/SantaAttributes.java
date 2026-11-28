@@ -1,6 +1,6 @@
 package net.liukrast.santa.registry;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.minecraft.core.Holder;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -10,7 +10,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 public class SantaAttributes {
     private SantaAttributes() {}
-    private static final DeferredRegister<Attribute> REGISTER = SantaConstants.createDeferred(BuiltInRegistries.ATTRIBUTE);
+    private static final DeferredRegister<Attribute> REGISTER = DeferredRegister.create(BuiltInRegistries.ATTRIBUTE, Santa.CONSTANTS.getModId());
 
     public static final Holder<Attribute> MAX_CHARGE = REGISTER.register("max_charge", () -> new RangedAttribute("attribute.name.biomechanical.max_charge", 200, 0, Double.MAX_VALUE));
 

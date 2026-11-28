@@ -2,7 +2,7 @@ package net.liukrast.santa.world.level.block;
 
 import net.liukrast.multipart.block.AbstractFacingMultipartBlock;
 import net.liukrast.deployer.lib.helper.client.DeployerGoggleInformation;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.SantaLang;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -46,15 +46,15 @@ public class ScheduleClockBlock extends AbstractFacingMultipartBlock implements 
         SantaLang.translate("gui.schedule_clock.schedule")
                 .style(ChatFormatting.GRAY)
                 .forGoggles(tooltip);
-        SantaLang.translate("gui.schedule_clock.wake_up_time", Component.literal(formatTime(SantaConstants.NIGHT_START-SantaConstants.LEAVE_DURATION-6000))
+        SantaLang.translate("gui.schedule_clock.wake_up_time", Component.literal(formatTime(Santa.NIGHT_START-Santa.LEAVE_DURATION-6000))
                         .withStyle(ChatFormatting.AQUA)
                 ).style(ChatFormatting.DARK_GRAY)
                 .forGoggles(tooltip,1);
-        SantaLang.translate("gui.schedule_clock.leave_time", Component.literal(formatTime(SantaConstants.NIGHT_START-SantaConstants.LEAVE_DURATION))
+        SantaLang.translate("gui.schedule_clock.leave_time", Component.literal(formatTime(Santa.NIGHT_START-Santa.LEAVE_DURATION))
                         .withStyle(ChatFormatting.AQUA)
                 ).style(ChatFormatting.DARK_GRAY)
                 .forGoggles(tooltip, 1);
-        SantaLang.translate("gui.schedule_clock.get_back_time", Component.literal(formatTime(SantaConstants.NIGHT_END+SantaConstants.LEAVE_DURATION))
+        SantaLang.translate("gui.schedule_clock.get_back_time", Component.literal(formatTime(Santa.NIGHT_END+Santa.LEAVE_DURATION))
                         .withStyle(ChatFormatting.AQUA)
                 ).style(ChatFormatting.DARK_GRAY)
                 .forGoggles(tooltip, 1);

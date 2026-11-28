@@ -2,7 +2,7 @@ package net.liukrast.santa.datagen.recipe;
 
 import com.simibubi.create.api.data.recipe.MixingRecipeGen;
 import com.simibubi.create.content.processing.recipe.HeatCondition;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaFluids;
 import net.liukrast.santa.registry.SantaItems;
 import net.minecraft.core.HolderLookup;
@@ -13,7 +13,7 @@ import java.util.concurrent.CompletableFuture;
 
 public class SantaMixingRecipeGen extends MixingRecipeGen {
     public SantaMixingRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
-        super(output, registries, SantaConstants.MOD_ID);
+        super(output, registries, Santa.CONSTANTS.getModId());
 
         create("molten_sugar", b -> b
                 .require(Items.SUGAR)

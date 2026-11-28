@@ -1,5 +1,9 @@
 package net.liukrast.santa;
 
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.resources.ResourceKey;
+import com.simibubi.create.foundation.data.CreateRegistrate;
+import net.liukrast.deployer.lib.helper.Constants;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.logistics.box.PackageItem;
 import net.liukrast.santa.datagen.*;
@@ -62,11 +66,20 @@ import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Predicate;
 
-@Mod(SantaConstants.MOD_ID)
+@Mod("santa_logistics")
 public class Santa {
+    public static final Constants CONSTANTS = Constants.of("santa_logistics");
+    public static final CreateRegistrate REGISTRATE = SantaRegistrate.create(CONSTANTS.getModId())
+            .defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
+
+    public static final int NIGHT_START = 13000;
+    public static final int NIGHT_END = 23000;
+    public static final int LEAVE_DURATION = 200;
+    public static final int EXIT_LENGTH = 100;
+    public static final int EXIT_HEIGTH = 200;
 
     public Santa(IEventBus eventBus, ModContainer container) {
-        SantaConstants.REGISTRATE.registerEventListeners(eventBus);
+        Santa.REGISTRATE.registerEventListeners(eventBus);
 
         SantaBlockEntityTypes.init(eventBus);
         SantaMenuTypes.init(eventBus);
@@ -111,7 +124,7 @@ public class Santa {
         if(origin == null) return;
         long dayTimeRaw = level.getDayTime();
         int time = (int) (dayTimeRaw % 24000);
-        if(time > SantaConstants.NIGHT_START-SantaConstants.LEAVE_DURATION && time < SantaConstants.NIGHT_END+SantaConstants.LEAVE_DURATION) {
+        if(time > Santa.NIGHT_START-Santa.LEAVE_DURATION && time < Santa.NIGHT_END+Santa.LEAVE_DURATION) {
             if(!firedNightStart) {
                 firedNightStart = true;
                 List<Map.Entry<BlockPos, String>> ordered = map.entrySet().stream()
@@ -127,7 +140,7 @@ public class Santa {
                 }
             }
         } else firedNightStart = false;
-        if(time > SantaConstants.NIGHT_END+SantaConstants.LEAVE_DURATION || time < SantaConstants.NIGHT_START-SantaConstants.LEAVE_DURATION) {
+        if(time > Santa.NIGHT_END+Santa.LEAVE_DURATION || time < Santa.NIGHT_START-Santa.LEAVE_DURATION) {
             if(!firedNightEnd) {
                 firedNightEnd = true;
                 SantaDocks.get(level).updateQueuedDocks();
@@ -161,11 +174,11 @@ public class Santa {
                 }
             }
         } else firedNightEnd = false;
-        if (time < SantaConstants.NIGHT_START || time > SantaConstants.NIGHT_END) return;
+        if (time < Santa.NIGHT_START || time > Santa.NIGHT_END) return;
         int size = map.size();
         if (size == 0) return;
-        int step = (SantaConstants.NIGHT_END - SantaConstants.NIGHT_START) / (size + 1);
-        int t = time - SantaConstants.NIGHT_START;
+        int step = (Santa.NIGHT_END - Santa.NIGHT_START) / (size + 1);
+        int t = time - Santa.NIGHT_START;
         if (t <= 0 || t % step != 0) return;
         int k = (t / step) - 1;
         List<Map.Entry<BlockPos, String>> ordered = map.entrySet().stream()

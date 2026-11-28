@@ -3,7 +3,7 @@ package net.liukrast.santa.client.model;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.entity.RoboElf;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
@@ -17,7 +17,7 @@ import org.lwjgl.system.NonnullDefault;
 
 @NonnullDefault
 public class RoboElfModel extends EntityModel<RoboElf> implements ArmedModel {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(SantaConstants.id("robo_elf"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Santa.CONSTANTS.id("robo_elf"), "main");
     private final ModelPart right_leg;
     private final ModelPart left_leg;
     private final ModelPart body;

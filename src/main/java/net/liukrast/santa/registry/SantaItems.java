@@ -4,7 +4,7 @@ import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import net.createmod.catnip.lang.FontHelper;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.item.FrostburnCoreItem;
 import net.liukrast.santa.world.item.PresentItem;
 import net.minecraft.world.item.Item;
@@ -20,7 +20,7 @@ import java.util.function.Supplier;
 @SuppressWarnings("unused")
 public class SantaItems {
     private SantaItems() {}
-    static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(SantaConstants.MOD_ID);
+    static final DeferredRegister.Items REGISTER = DeferredRegister.createItems(Santa.CONSTANTS.getModId());
 
     public static final DeferredItem<Item> CRYOLITE_SHARD = register("cryolite_shard", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
     public static final DeferredItem<Item> CRYOLITE_POWDER = register("cryolite_powder", () -> new Item(new Item.Properties()));

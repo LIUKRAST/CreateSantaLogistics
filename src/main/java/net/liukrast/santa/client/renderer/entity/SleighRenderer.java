@@ -2,7 +2,7 @@ package net.liukrast.santa.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.liukrast.santa.Node;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.client.model.CogDrivenCourierModel;
 import net.liukrast.santa.client.model.RudolfModel;
 import net.liukrast.santa.client.model.SantaClausModel;
@@ -22,8 +22,8 @@ import java.util.List;
 
 @NonnullDefault
 public class SleighRenderer {
-    private static final ResourceLocation TEXTURE = SantaConstants.id("textures/entity/cog_driven_courier.png");
-    private static final ResourceLocation RUDOLF_TEXTURE = SantaConstants.id("textures/entity/rudolf.png");
+    private static final ResourceLocation TEXTURE = Santa.CONSTANTS.id("textures/entity/cog_driven_courier.png");
+    private static final ResourceLocation RUDOLF_TEXTURE = Santa.CONSTANTS.id("textures/entity/rudolf.png");
     private static final CogDrivenCourierModel MODEL = new CogDrivenCourierModel(CogDrivenCourierModel.createBodyLayer().bakeRoot());
     private static final RudolfModel RUDOLF = new RudolfModel(RudolfModel.createBodyLayer().bakeRoot());
     private static final SantaClausModel SANTA = new SantaClausModel(SantaClausModel.createBodyLayer().bakeRoot());
@@ -47,27 +47,27 @@ public class SleighRenderer {
             yaw = (float) Math.PI/2;
             walk = false;
             day = true;
-        } else if(smoothDayTime < SantaConstants.NIGHT_START || smoothDayTime > SantaConstants.NIGHT_END) {
-            if(smoothDayTime < SantaConstants.NIGHT_START && smoothDayTime>SantaConstants.NIGHT_START-SantaConstants.LEAVE_DURATION) {
-                int start = SantaConstants.NIGHT_START-SantaConstants.LEAVE_DURATION;
-                float x = (smoothDayTime-(start))/SantaConstants.LEAVE_DURATION;
+        } else if(smoothDayTime < Santa.NIGHT_START || smoothDayTime > Santa.NIGHT_END) {
+            if(smoothDayTime < Santa.NIGHT_START && smoothDayTime>Santa.NIGHT_START-Santa.LEAVE_DURATION) {
+                int start = Santa.NIGHT_START-Santa.LEAVE_DURATION;
+                float x = (smoothDayTime-(start))/Santa.LEAVE_DURATION;
                 float progress = x < 0.5 ? 2*x*x : 1-2*(x-1)*(x-1);
                 pitch = (float) ((x < 0.5 ? -4*x : 4*(x-1))/Math.PI/2);
-                poseStack.translate(-(1-Math.pow(1-x,2))*SantaConstants.EXIT_LENGTH-ORIGIN.getX(), -ORIGIN.getY()-(SantaConstants.EXIT_HEIGTH*progress), ORIGIN.getZ());
-            } else if(smoothDayTime>SantaConstants.NIGHT_END && smoothDayTime < SantaConstants.NIGHT_END+SantaConstants.LEAVE_DURATION) {
-                int start = SantaConstants.NIGHT_END;
-                float x = (smoothDayTime-(start))/SantaConstants.LEAVE_DURATION;
+                poseStack.translate(-(1-Math.pow(1-x,2))*Santa.EXIT_LENGTH-ORIGIN.getX(), -ORIGIN.getY()-(Santa.EXIT_HEIGTH*progress), ORIGIN.getZ());
+            } else if(smoothDayTime>Santa.NIGHT_END && smoothDayTime < Santa.NIGHT_END+Santa.LEAVE_DURATION) {
+                int start = Santa.NIGHT_END;
+                float x = (smoothDayTime-(start))/Santa.LEAVE_DURATION;
                 float progress = x < 0.5 ? 2*x*x : 1-2*(x-1)*(x-1);
                 pitch = (float) ((x < 0.5 ? 4*x : -4*(x-1))/Math.PI/2);
-                poseStack.translate((1-progress)*SantaConstants.EXIT_LENGTH-ORIGIN.getX(), -ORIGIN.getY()-(SantaConstants.EXIT_HEIGTH*(1-progress)), ORIGIN.getZ());
+                poseStack.translate((1-progress)*Santa.EXIT_LENGTH-ORIGIN.getX(), -ORIGIN.getY()-(Santa.EXIT_HEIGTH*(1-progress)), ORIGIN.getZ());
             } else {
                 day = true;
                 poseStack.translate(-ORIGIN.getX() + 0.5, -ORIGIN.getY(), ORIGIN.getZ() + 0.5);
             }
             yaw = (float) Math.PI/2;
         } else {
-            long nightStart = SantaConstants.NIGHT_START;
-            long nightEnd = SantaConstants.NIGHT_END;
+            long nightStart = Santa.NIGHT_START;
+            long nightEnd = Santa.NIGHT_END;
             float nightLength = nightEnd - nightStart;
             int steps = DOCKS.size() - 1;
 
@@ -88,7 +88,7 @@ public class SleighRenderer {
 
             Vec2 b = bezier(current, next, polyProgress);
             yaw = angle(current, next, polyProgress);
-            poseStack.translate(-b.x, -ORIGIN.getY()-SantaConstants.EXIT_HEIGTH, b.y);
+            poseStack.translate(-b.x, -ORIGIN.getY()-Santa.EXIT_HEIGTH, b.y);
         }
 
         tri.apply(pitch, yaw, walk, day, ORIGIN);

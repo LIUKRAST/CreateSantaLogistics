@@ -1,6 +1,6 @@
 package net.liukrast.santa.world;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
@@ -21,7 +21,7 @@ public class SantaContainer extends SavedData implements Container {
     public static SantaContainer get(ServerLevel level) {
         return level
                 .getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(SantaContainer::new, SantaContainer::load), SantaConstants.MOD_ID + "_santa_container");
+                .computeIfAbsent(new SavedData.Factory<>(SantaContainer::new, SantaContainer::load), Santa.CONSTANTS.getModId() + "_santa_container");
     }
 
     public static SantaContainer load(CompoundTag tag, HolderLookup.Provider registries) {

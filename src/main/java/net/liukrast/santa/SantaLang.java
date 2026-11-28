@@ -14,13 +14,13 @@ public class SantaLang extends Lang {
 
     public static MutableComponent translateDirect(String key, Object... args) {
         Object[] args1 = LangBuilder.resolveBuilders(args);
-        return Component.translatable(SantaConstants.MOD_ID + "." + key, args1);
+        return Component.translatable(Santa.CONSTANTS.getModId() + "." + key, args1);
     }
 
     //
 
     public static LangBuilder builder() {
-        return new LangBuilder(SantaConstants.MOD_ID);
+        return new LangBuilder(Santa.CONSTANTS.getModId());
     }
 
     public static LangBuilder number(double d) {

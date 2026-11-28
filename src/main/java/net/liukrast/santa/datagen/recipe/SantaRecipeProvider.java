@@ -3,7 +3,7 @@ package net.liukrast.santa.datagen.recipe;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.AllFluids;
 import com.simibubi.create.AllItems;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.liukrast.santa.registry.SantaItems;
 import net.liukrast.santa.registry.SantaTags;
@@ -53,29 +53,29 @@ public class SantaRecipeProvider extends RecipeProvider implements IConditionBui
 
         RoboElfTradingRecipeBuilder.trade(SizedIngredient.of(Items.SNOWBALL, 4), 10, 10, 10, Items.SNOW_BLOCK.getDefaultInstance())
                 .unlockedBy("has_snowball", has(Items.SNOWBALL))
-                .save(recipeOutput, SantaConstants.id("robo_elf/snow_block"));
+                .save(recipeOutput, Santa.CONSTANTS.id("robo_elf/snow_block"));
         RoboElfTradingRecipeBuilder.trade(SizedIngredient.of(Items.SPRUCE_LOG, 4), 100, 40, 40, SantaBlocks.CHRISTMAS_TREE.toStack())
                 .unlockedBy("has_spruce_log", has(Items.SPRUCE_LOG))
-                .save(recipeOutput, SantaConstants.id("robo_elf/christmas_tree"));
+                .save(recipeOutput, Santa.CONSTANTS.id("robo_elf/christmas_tree"));
 
         RoboElfTradingRecipeBuilder.trade(SizedIngredient.of(Items.SUGAR, 1), 20, 20, 10, SantaItems.CANDY_CANE.toStack())
                 .add(SizedIngredient.of(Items.RED_DYE, 1))
                 .unlockedBy("has_sugar", has(Items.SUGAR))
-                .save(recipeOutput, SantaConstants.id("robo_elf/candy_cane"));
+                .save(recipeOutput, Santa.CONSTANTS.id("robo_elf/candy_cane"));
 
         RoboElfTradingRecipeBuilder.trade(SizedIngredient.of(Items.WHEAT, 2), 10, 10, 10, new ItemStack(Items.COOKIE, 8))
                 .add(SizedIngredient.of(Items.COCOA_BEANS, 1))
                 .unlockedBy("has_wheat", has(Items.WHEAT))
-                .save(recipeOutput, SantaConstants.id("robo_elf/cookie"));
+                .save(recipeOutput, Santa.CONSTANTS.id("robo_elf/cookie"));
 
         RoboElfTradingRecipeBuilder.full(SizedIngredient.of(Items.SUGAR, 4), SizedIngredient.of(Items.COCOA_BEANS, 4), SizedIngredient.of(Items.MILK_BUCKET, 1), 40, 80, 60, AllFluids.CHOCOLATE.getBucket().orElseThrow().getDefaultInstance())
                 .unlockedBy("has_milk_bucket", has(Items.MILK_BUCKET))
-                .save(recipeOutput, SantaConstants.id("robo_elf/chocolate_bucket"));
+                .save(recipeOutput, Santa.CONSTANTS.id("robo_elf/chocolate_bucket"));
 
         RoboElfTradingRecipeBuilder.trade(SizedIngredient.of(SantaBlocks.BUDDING_CRYOLITE.asItem(), 1), 10, 100, 200, new ItemStack(SantaBlocks.BUDDING_CRYOLITE, 2))
                 .add(SizedIngredient.of(SantaItems.CRYOLITE_SHARD.asItem(), 1))
                 .unlockedBy("has_budding_cryolite", has(SantaBlocks.BUDDING_CRYOLITE))
-                .save(recipeOutput, SantaConstants.id("robo_elf/budding_cryolite"));
+                .save(recipeOutput, Santa.CONSTANTS.id("robo_elf/budding_cryolite"));
 
         new SantaClausTradingRecipeBuilder(SizedIngredient.of(SantaTags.Items.SANTA_FOOD_A, 100), 1000, true, SantaItems.FROSTBURN_CORE.toStack())
                 .unlockedBy("has_santa_food_a", has(SantaTags.Items.SANTA_FOOD_A))

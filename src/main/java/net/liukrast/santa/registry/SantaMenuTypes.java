@@ -1,6 +1,6 @@
 package net.liukrast.santa.registry;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.client.gui.screens.RoboElfScreen;
 import net.liukrast.santa.client.gui.screens.SantaDockScreen;
 import net.liukrast.santa.client.gui.screens.SantaScreen;
@@ -20,7 +20,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class SantaMenuTypes {
     private SantaMenuTypes() {}
 
-    private static final DeferredRegister<MenuType<?>> REGISTER = SantaConstants.createDeferred(BuiltInRegistries.MENU);
+    private static final DeferredRegister<MenuType<?>> REGISTER = DeferredRegister.create(BuiltInRegistries.MENU, Santa.CONSTANTS.getModId());
 
     public static final DeferredHolder<MenuType<?>, MenuType<SantaDockMenu>> SANTA_DOCK = REGISTER.register("santa_dock", () -> IMenuTypeExtension.create(SantaDockMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<SantaMenu>> SANTA_MENU = REGISTER.register("santa_menu", () -> IMenuTypeExtension.create(SantaMenu::new));

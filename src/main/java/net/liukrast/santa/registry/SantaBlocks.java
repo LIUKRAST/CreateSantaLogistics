@@ -5,7 +5,7 @@ import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
 import net.createmod.catnip.lang.FontHelper;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.level.block.*;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
@@ -23,8 +23,8 @@ import java.util.function.Supplier;
 public class SantaBlocks {
     private SantaBlocks() {}
 
-    private static final DeferredRegister.Blocks REGISTER = DeferredRegister.createBlocks(SantaConstants.MOD_ID);
-    static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(SantaConstants.MOD_ID);
+    private static final DeferredRegister.Blocks REGISTER = DeferredRegister.createBlocks(Santa.CONSTANTS.getModId());
+    static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Santa.CONSTANTS.getModId());
 
     public static final DeferredBlock<ChristmasTreeBlock> CHRISTMAS_TREE = register("christmas_tree", () -> new ChristmasTreeBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS)));
     public static final DeferredBlock<SantaDockBlock> SANTA_DOCK = register("santa_dock", () -> new SantaDockBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));

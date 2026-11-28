@@ -1,7 +1,7 @@
 package net.liukrast.santa.registry;
 
 import dev.engine_room.flywheel.lib.visualization.SimpleBlockEntityVisualizer;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.client.renderer.block.ElfChargeStationRenderer;
 import net.liukrast.santa.client.renderer.block.FrostburnEngineRenderer;
 import net.liukrast.santa.client.renderer.block.SantaDoorBlockEntityRenderer;
@@ -25,7 +25,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class SantaBlockEntityTypes {
     private SantaBlockEntityTypes() {}
 
-    private static final DeferredRegister<BlockEntityType<?>> REGISTER = SantaConstants.createDeferred(BuiltInRegistries.BLOCK_ENTITY_TYPE);
+    private static final DeferredRegister<BlockEntityType<?>> REGISTER = DeferredRegister.create(BuiltInRegistries.BLOCK_ENTITY_TYPE, Santa.CONSTANTS.getModId());
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SantaDockBlockEntity>> SANTA_DOCK = REGISTER.register("santa_dock", () -> BlockEntityType.Builder.of(SantaDockBlockEntity::new, SantaBlocks.SANTA_DOCK.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SantaDoorBlockEntity>> SANTA_DOOR = REGISTER.register("santa_door", () -> BlockEntityType.Builder.of(SantaDoorBlockEntity::new, SantaBlocks.SANTA_DOOR.get(), SantaBlocks.SANTA_VAULT_DOOR.get()).build(null));

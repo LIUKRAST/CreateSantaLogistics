@@ -26,7 +26,7 @@ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 import net.neoforged.neoforge.common.NeoForge;
 
 @OnlyIn(Dist.CLIENT)
-@Mod(value = SantaConstants.MOD_ID, dist = Dist.CLIENT)
+@Mod(value = "santa_logistics", dist = Dist.CLIENT)
 public class SantaClient {
 
     public SantaClient(IEventBus eventBus, ModContainer container) {

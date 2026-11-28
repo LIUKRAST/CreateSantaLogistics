@@ -2,7 +2,7 @@ package net.liukrast.santa.datagen.tags;
 
 import com.simibubi.create.AllTags;
 import net.liukrast.deployer.lib.registry.DeployerTags;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.data.PackOutput;
@@ -18,7 +18,7 @@ import java.util.concurrent.CompletableFuture;
 @NonnullDefault
 public class SantaBlockTagsProvider extends BlockTagsProvider {
     public SantaBlockTagsProvider(PackOutput output, CompletableFuture<HolderLookup.Provider> lookupProvider, @Nullable ExistingFileHelper existingFileHelper) {
-        super(output, lookupProvider, SantaConstants.MOD_ID, existingFileHelper);
+        super(output, lookupProvider, Santa.CONSTANTS.getModId(), existingFileHelper);
     }
 
     @Override

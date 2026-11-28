@@ -1,6 +1,6 @@
 package net.liukrast.santa.datagen.loot;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaEntityTypes;
 import net.liukrast.santa.registry.SantaItems;
 import net.minecraft.core.HolderLookup;
@@ -28,7 +28,7 @@ public class SantaEntityLootSubProvider extends EntityLootSubProvider {
     @NonnullDefault
     @Override
     protected Stream<EntityType<?>> getKnownEntityTypes() {
-        return super.getKnownEntityTypes().filter(et -> BuiltInRegistries.ENTITY_TYPE.getKey(et).getNamespace().equals(SantaConstants.MOD_ID));
+        return super.getKnownEntityTypes().filter(et -> BuiltInRegistries.ENTITY_TYPE.getKey(et).getNamespace().equals(Santa.CONSTANTS.getModId()));
     }
 
     @Override

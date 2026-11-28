@@ -1,6 +1,6 @@
 package net.liukrast.santa.client.gui.screens;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.SantaContainer;
 import net.liukrast.santa.world.inventory.SantaMenu;
 import net.minecraft.client.gui.GuiGraphics;
@@ -11,7 +11,7 @@ import net.minecraft.world.entity.player.Inventory;
 import org.jetbrains.annotations.NotNull;
 
 public class SantaScreen extends AbstractContainerScreen<SantaMenu> {
-    private static final ResourceLocation TEXTURE = SantaConstants.id("textures/gui/santa.png");
+    private static final ResourceLocation TEXTURE = Santa.CONSTANTS.id("textures/gui/santa.png");
 
     public SantaScreen(SantaMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);

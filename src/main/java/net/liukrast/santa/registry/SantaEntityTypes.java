@@ -1,6 +1,6 @@
 package net.liukrast.santa.registry;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.client.model.RoboElfModel;
 import net.liukrast.santa.client.model.SantaClausModel;
 import net.liukrast.santa.client.renderer.entity.RoboElfRenderer;
@@ -21,7 +21,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public class SantaEntityTypes {
     private SantaEntityTypes() {}
 
-    private static final DeferredRegister<EntityType<?>> REGISTER = SantaConstants.createDeferred(BuiltInRegistries.ENTITY_TYPE);
+    private static final DeferredRegister<EntityType<?>> REGISTER = DeferredRegister.create(BuiltInRegistries.ENTITY_TYPE, Santa.CONSTANTS.getModId());
 
     public static final DeferredHolder<EntityType<?>, EntityType<RoboElf>> ROBO_ELF = REGISTER.register("robo_elf", () -> EntityType.Builder.of(RoboElf::new, MobCategory.CREATURE).sized(0.8f, 1f).build("robo_elf"));
     public static final DeferredHolder<EntityType<?>, EntityType<SantaClaus>> SANTA_CLAUS = REGISTER.register("santa_claus", () -> EntityType.Builder.of(SantaClaus::new, MobCategory.CREATURE).sized(2, 2.8f).build("santa_claus"));

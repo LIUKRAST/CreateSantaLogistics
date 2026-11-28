@@ -1,6 +1,6 @@
 package net.liukrast.santa.datagen.loot;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.liukrast.santa.registry.SantaItems;
 import net.minecraft.advancements.critereon.ItemPredicate;
@@ -40,7 +40,7 @@ public class SantaBlockLootSubProvider extends BlockLootSubProvider {
                 not(SantaBlocks.MEDIUM_CRYOLITE_BUD),
                 not(SantaBlocks.LARGE_CRYOLITE_BUD)
         );
-        SantaConstants.getElements(BuiltInRegistries.BLOCK).filter(b -> b.getLootTable() != BuiltInLootTables.EMPTY && exceptions.stream().allMatch(k -> k.test(b))).forEach(this::dropSelf);
+        Santa.CONSTANTS.getElements(BuiltInRegistries.BLOCK).filter(b -> b.getLootTable() != BuiltInLootTables.EMPTY && exceptions.stream().allMatch(k -> k.test(b))).forEach(this::dropSelf);
         add(
                 SantaBlocks.CRYOLITE_CLUSTER.get(),
                 b -> createSilkTouchDispatchTable(
@@ -63,7 +63,7 @@ public class SantaBlockLootSubProvider extends BlockLootSubProvider {
     @Override
     protected @NotNull Iterable<Block> getKnownBlocks() {
         return BuiltInRegistries.BLOCK.stream()
-                .filter(b -> BuiltInRegistries.BLOCK.getKey(b).getNamespace().equals(SantaConstants.MOD_ID))
+                .filter(b -> BuiltInRegistries.BLOCK.getKey(b).getNamespace().equals(Santa.CONSTANTS.getModId()))
                 .toList();
     }
 

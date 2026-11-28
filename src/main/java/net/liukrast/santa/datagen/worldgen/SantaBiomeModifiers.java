@@ -1,6 +1,6 @@
 package net.liukrast.santa.datagen.worldgen;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaEntityTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.data.worldgen.BootstrapContext;
@@ -26,6 +26,6 @@ public class SantaBiomeModifiers {
     }
 
     private static ResourceKey<BiomeModifier> registerKey(String name) {
-        return SantaConstants.registerKey(NeoForgeRegistries.Keys.BIOME_MODIFIERS, name);
+        return Santa.CONSTANTS.registerKey(NeoForgeRegistries.Keys.BIOME_MODIFIERS, name);
     }
 }

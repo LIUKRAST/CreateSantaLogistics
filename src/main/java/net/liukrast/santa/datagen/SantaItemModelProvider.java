@@ -1,6 +1,6 @@
 package net.liukrast.santa.datagen;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.liukrast.santa.registry.SantaItems;
 import net.liukrast.santa.world.item.PresentItem;
@@ -18,7 +18,7 @@ import java.util.Objects;
 
 public class SantaItemModelProvider extends ItemModelProvider {
     public SantaItemModelProvider(PackOutput output, ExistingFileHelper existingFileHelper) {
-        super(output, SantaConstants.MOD_ID, existingFileHelper);
+        super(output, Santa.CONSTANTS.getModId(), existingFileHelper);
     }
 
     @Override
@@ -26,11 +26,11 @@ public class SantaItemModelProvider extends ItemModelProvider {
         basicItem(SantaBlocks.SANTA_DOOR.asItem());
         simpleBlockItem(SantaBlocks.SANTA_DOCK.get());
         simpleBlockItem(SantaBlocks.ELF_CHARGE_STATION.get());
-        SantaConstants.getElements(BuiltInRegistries.ITEM).filter(i -> i instanceof SpawnEggItem).forEach(this::spawnEggItem);
+        Santa.CONSTANTS.getElements(BuiltInRegistries.ITEM).filter(i -> i instanceof SpawnEggItem).forEach(this::spawnEggItem);
         for(DeferredItem<PresentItem> box : SantaItems.PRESENTS) {
             getBuilder(box.getId().toString())
-                    .parent(new ModelFile.ExistingModelFile(SantaConstants.id("item/template_present"), existingFileHelper))
-                    .texture("texture", SantaConstants.id("item/" + box.getId().getPath()));
+                    .parent(new ModelFile.ExistingModelFile(Santa.CONSTANTS.id("item/template_present"), existingFileHelper))
+                    .texture("texture", Santa.CONSTANTS.id("item/" + box.getId().getPath()));
         }
         basicItem(SantaBlocks.CHRISTMAS_TREE.asItem());
 

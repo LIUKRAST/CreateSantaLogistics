@@ -1,6 +1,6 @@
 package net.liukrast.santa.datagen;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.SantaLang;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.liukrast.santa.registry.SantaItems;
@@ -12,17 +12,17 @@ import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public class SantaLanguageProvider extends LanguageProvider {
     public SantaLanguageProvider(PackOutput output) {
-        super(output, SantaConstants.MOD_ID, "en_us");
+        super(output, Santa.CONSTANTS.getModId(), "en_us");
     }
 
     @Override
     protected void addTranslations() {
 
         /* AUTO-GENERATED */
-        SantaConstants.getElementEntries(BuiltInRegistries.ITEM)
+        Santa.CONSTANTS.getElementEntries(BuiltInRegistries.ITEM)
                 .filter(e -> e.getValue() != SantaBlocks.CRYOLITE_BLOCK.get().asItem())
                 .forEach(e -> add(e.getValue().getDescriptionId(), autoName(e.getKey())));
-        SantaConstants.getElementEntries(BuiltInRegistries.ENTITY_TYPE)
+        Santa.CONSTANTS.getElementEntries(BuiltInRegistries.ENTITY_TYPE)
                 .forEach(e -> add(e.getValue(), autoName(e.getKey())));
         /* NON-AUTO REGISTRY ENTRIES */
         addReplaced("fluid.%s.cryolite", "Cryolite");
@@ -197,7 +197,7 @@ public class SantaLanguageProvider extends LanguageProvider {
     }
 
     private void addReplaced(String key, String value) {
-        add(String.format(key, SantaConstants.MOD_ID), value);
+        add(String.format(key, Santa.CONSTANTS.getModId()), value);
     }
 
     private void addPrefixed(String key, String value) {

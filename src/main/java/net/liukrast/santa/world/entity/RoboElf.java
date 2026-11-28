@@ -12,7 +12,7 @@ import net.createmod.catnip.lang.LangBuilder;
 import net.createmod.catnip.math.VecHelper;
 import net.liukrast.deployer.lib.helper.client.DeployerGoggleInformation;
 import net.liukrast.santa.SantaConfig;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.SantaLang;
 import net.liukrast.santa.registry.*;
 import net.liukrast.santa.world.entity.ai.goal.*;
@@ -298,7 +298,7 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
             } else {
                 // Saved as "Value"; up to 1.0.2 it was read back from "Entry", so the queue was lost on every reload
                 Optional<QueueEntry> opt = QueueEntry.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), entry.getCompound(entry.contains("Value") ? "Value" : "Entry"))
-                        .resultOrPartial((error) -> SantaConstants.LOGGER.error("Tried to load invalid item: '{}'", error));
+                        .resultOrPartial((error) -> Santa.CONSTANTS.getLogger().error("Tried to load invalid item: '{}'", error));
                 if(opt.isEmpty()) continue;
                 info = opt.get();
             }

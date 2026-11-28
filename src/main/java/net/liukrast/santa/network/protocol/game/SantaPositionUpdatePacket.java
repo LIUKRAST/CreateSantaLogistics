@@ -1,7 +1,7 @@
 package net.liukrast.santa.network.protocol.game;
 
 import net.liukrast.santa.Node;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.client.renderer.entity.SleighRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,7 +14,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public record SantaPositionUpdatePacket(BlockPos origin, List<BlockPos> docks) implements CustomPacketPayload {
-    public static final Type<SantaPositionUpdatePacket> PACKET_TYPE = new Type<>(SantaConstants.id("santa_position_update"));
+    public static final Type<SantaPositionUpdatePacket> PACKET_TYPE = new Type<>(Santa.CONSTANTS.id("santa_position_update"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SantaPositionUpdatePacket> STREAM_CODEC = StreamCodec.of(
             SantaPositionUpdatePacket::write, SantaPositionUpdatePacket::new
     );
@@ -37,7 +37,7 @@ public record SantaPositionUpdatePacket(BlockPos origin, List<BlockPos> docks) i
         SleighRenderer.ORIGIN = this.origin;
         SleighRenderer.DOCKS = new ArrayList<>();
         SleighRenderer.DOCKS.add(new Node(
-                origin.getX() + 0.5f + SantaConstants.EXIT_LENGTH, origin.getZ() + 0.5f, 10, 0
+                origin.getX() + 0.5f + Santa.EXIT_LENGTH, origin.getZ() + 0.5f, 10, 0
         ));
         for(int i = 0; i < docks.size(); i++) {
             BlockPos curr = docks.get(i);
@@ -51,7 +51,7 @@ public record SantaPositionUpdatePacket(BlockPos origin, List<BlockPos> docks) i
             ));
         }
         SleighRenderer.DOCKS.add(new Node(
-                origin.getX() + 0.5f-SantaConstants.EXIT_LENGTH, origin.getZ()+0.5f, 10, 0
+                origin.getX() + 0.5f-Santa.EXIT_LENGTH, origin.getZ()+0.5f, 10, 0
         ));
     }
 }

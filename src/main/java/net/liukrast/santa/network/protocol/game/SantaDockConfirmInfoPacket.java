@@ -2,7 +2,7 @@ package net.liukrast.santa.network.protocol.game;
 
 import net.liukrast.santa.world.inventory.SantaDockMenu;
 import com.simibubi.create.content.logistics.packagerLink.WiFiEffectPacket;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.liukrast.santa.world.level.block.SantaDockBlock;
 import net.liukrast.santa.world.level.block.SantaDocks;
@@ -18,7 +18,7 @@ import org.jetbrains.annotations.NotNull;
 
 public record SantaDockConfirmInfoPacket(String address, BlockPos pos) implements CustomPacketPayload {
     public static final int MAX_ADDRESS_LENGTH = 256;
-    public static final Type<SantaDockConfirmInfoPacket> PACKET_TYPE = new Type<>(SantaConstants.id("santa_dock_confirm_info"));
+    public static final Type<SantaDockConfirmInfoPacket> PACKET_TYPE = new Type<>(Santa.CONSTANTS.id("santa_dock_confirm_info"));
     public static final StreamCodec<RegistryFriendlyByteBuf, SantaDockConfirmInfoPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, SantaDockConfirmInfoPacket::address,
             BlockPos.STREAM_CODEC, SantaDockConfirmInfoPacket::pos,

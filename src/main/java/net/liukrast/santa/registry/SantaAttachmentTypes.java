@@ -1,7 +1,7 @@
 package net.liukrast.santa.registry;
 
 import com.mojang.serialization.Codec;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.entity.attachment.SantaTradeProgress;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.Mth;
@@ -17,7 +17,7 @@ import java.util.function.Supplier;
 public class SantaAttachmentTypes {
     private SantaAttachmentTypes() {}
 
-    private static final DeferredRegister<AttachmentType<?>> REGISTER = SantaConstants.createDeferred(NeoForgeRegistries.ATTACHMENT_TYPES);
+    private static final DeferredRegister<AttachmentType<?>> REGISTER = DeferredRegister.create(NeoForgeRegistries.ATTACHMENT_TYPES, Santa.CONSTANTS.getModId());
 
     public static final Supplier<AttachmentType<Integer>> TRUST = REGISTER.register(
             "trust", () -> AttachmentType.builder(() -> 0)

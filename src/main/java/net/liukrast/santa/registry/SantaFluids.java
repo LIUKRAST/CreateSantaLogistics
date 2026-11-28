@@ -5,7 +5,7 @@ import com.simibubi.create.foundation.data.CreateRegistrate;
 import com.tterrag.registrate.builders.FluidBuilder;
 import com.tterrag.registrate.util.entry.FluidEntry;
 import net.createmod.catnip.theme.Color;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.mixin.AllFluidsAccessor;
 import net.liukrast.santa.world.level.block.FreezingLiquidBlock;
 import net.minecraft.core.BlockPos;
@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 public class SantaFluids {
     private SantaFluids() {}
 
-    private static final CreateRegistrate REGISTRATE = SantaConstants.registrate();
+    private static final CreateRegistrate REGISTRATE = Santa.REGISTRATE;
 
     public static final FluidEntry<BaseFlowingFluid.Flowing> CRYOLITE = REGISTRATE.standardFluid("cryolite", SolidRenderedPlaceableFluidType.create(0x249fde, () -> 1/8f))
             .properties(b -> b.viscosity(2000).density(1400))

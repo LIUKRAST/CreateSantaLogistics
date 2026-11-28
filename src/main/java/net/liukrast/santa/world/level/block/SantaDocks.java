@@ -4,7 +4,7 @@ import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
 import com.mojang.serialization.Codec;
 import net.liukrast.santa.SantaConfig;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -65,7 +65,7 @@ public class SantaDocks extends SavedData {
         Map<String, BlockPos> map = DOCKS_CODEC
                 .fieldOf("docks").codec()
                 .parse(ops, tag)
-                .resultOrPartial(SantaConstants.LOGGER::error)
+                .resultOrPartial(Santa.CONSTANTS.getLogger()::error)
                 .orElseGet(HashMap::new);
         List<BlockPos> queuedForRemoval = BlockPos.CODEC.listOf()
                 .fieldOf("queuedForRemoval").codec()
@@ -82,14 +82,14 @@ public class SantaDocks extends SavedData {
 
     public static AddStatus addDock(ServerLevel level, String name, BlockPos pos) {
         long time = level.getDayTime()%24000;
-        if(time >= SantaConstants.NIGHT_START && time <= SantaConstants.NIGHT_END) return AddStatus.NIGHT;
+        if(time >= Santa.NIGHT_START && time <= Santa.NIGHT_END) return AddStatus.NIGHT;
         return get(level).addDock(name, pos);
     }
 
     public static void removeDock(ServerLevel level, BlockPos pos) {
         long dayTime = level.getDayTime()%24000;
         var docks = get(level);
-        if(dayTime > SantaConstants.NIGHT_START && dayTime < SantaConstants.NIGHT_END) {
+        if(dayTime > Santa.NIGHT_START && dayTime < Santa.NIGHT_END) {
             if(!docks.queuedForRemoval.contains(pos)) {
                 docks.queuedForRemoval.add(pos);
                 docks.setDirty();
@@ -100,20 +100,20 @@ public class SantaDocks extends SavedData {
     public static SantaDocks get(ServerLevel level) {
         return level
                 .getDataStorage()
-                .computeIfAbsent(new SavedData.Factory<>(SantaDocks::new, SantaDocks::load), SantaConstants.MOD_ID + "_santa_docks");
+                .computeIfAbsent(new SavedData.Factory<>(SantaDocks::new, SantaDocks::load), Santa.CONSTANTS.getModId() + "_santa_docks");
     }
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider registries) {
         var ops = registries.createSerializationContext(NbtOps.INSTANCE);
         DOCKS_CODEC.fieldOf("docks").codec().encodeStart(ops, docks)
-                .resultOrPartial(SantaConstants.LOGGER::error)
+                .resultOrPartial(Santa.CONSTANTS.getLogger()::error)
                 .ifPresent(encoded -> {
                     if(encoded instanceof CompoundTag compoundTag)
                         tag.merge(compoundTag);
                 });
         BlockPos.CODEC.listOf().fieldOf("queuedForRemoval").codec().encodeStart(ops, queuedForRemoval)
-                .resultOrPartial(SantaConstants.LOGGER::error)
+                .resultOrPartial(Santa.CONSTANTS.getLogger()::error)
                 .ifPresent(encoded -> {
                     if(encoded instanceof CompoundTag ct)
                         tag.merge(ct);

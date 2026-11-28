@@ -9,7 +9,7 @@ import mezz.jei.api.recipe.vanilla.IVanillaRecipeFactory;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
 import mezz.jei.api.runtime.IIngredientManager;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaRecipeTypes;
 import net.liukrast.santa.world.item.crafting.RoboElfTradingRecipe;
 import net.liukrast.santa.world.item.crafting.SantaClausTradingRecipe;
@@ -32,7 +32,7 @@ public class SantaJEIPlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return SantaConstants.id("jei_plugin");
+        return Santa.CONSTANTS.id("jei_plugin");
     }
 
     @Override

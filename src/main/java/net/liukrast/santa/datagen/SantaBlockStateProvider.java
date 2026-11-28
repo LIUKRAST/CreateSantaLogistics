@@ -2,7 +2,7 @@ package net.liukrast.santa.datagen;
 
 import net.liukrast.multipart.block.AbstractMultipartBlock;
 import net.liukrast.multipart.datagen.MultiPartAPIStateHelper;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
@@ -14,7 +14,7 @@ import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class SantaBlockStateProvider extends BlockStateProvider {
     public SantaBlockStateProvider(PackOutput output, ExistingFileHelper exFileHelper) {
-        super(output, SantaConstants.MOD_ID, exFileHelper);
+        super(output, Santa.CONSTANTS.getModId(), exFileHelper);
     }
 
     @Override
@@ -71,12 +71,12 @@ public class SantaBlockStateProvider extends BlockStateProvider {
     }
 
     private void horizontalBlock(Block block) {
-        horizontalBlock(block, new ModelFile.ExistingModelFile(SantaConstants.id("block/%s", BuiltInRegistries.BLOCK.getKey(block).getPath()), this.models().existingFileHelper));
+        horizontalBlock(block, new ModelFile.ExistingModelFile(Santa.CONSTANTS.id("block/%s", BuiltInRegistries.BLOCK.getKey(block).getPath()), this.models().existingFileHelper));
     }
 
     private ModelFile existing(String key, Object... args) {
         return new ModelFile.ExistingModelFile(
-                SantaConstants.id(key, args),
+                Santa.CONSTANTS.id(key, args),
                 this.models().existingFileHelper
         );
     }

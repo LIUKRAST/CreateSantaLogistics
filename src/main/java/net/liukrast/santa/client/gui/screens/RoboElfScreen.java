@@ -3,7 +3,7 @@ package net.liukrast.santa.client.gui.screens;
 import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.network.protocol.game.RoboElfCraftPacket;
 import net.liukrast.santa.registry.SantaAttachmentTypes;
 import net.liukrast.santa.world.entity.RoboElf;
@@ -20,7 +20,7 @@ import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 public class RoboElfScreen extends AbstractSimiContainerScreen<RoboElfMenu> {
-    private static final ResourceLocation TEXTURE = SantaConstants.id("textures/gui/robo_elf.png");
+    private static final ResourceLocation TEXTURE = Santa.CONSTANTS.id("textures/gui/robo_elf.png");
 
     private static final Component ENQUEUE = Component.translatable("container.santa_logistics.robo_elf.enqueue");
     private static final Component QUEUE_FULL = Component.translatable("container.santa_logistics.robo_elf.queue_full");

@@ -2,7 +2,7 @@ package net.liukrast.santa.client.renderer.block;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.client.model.IModel;
 import net.liukrast.santa.client.model.SantaDoorModel;
 import net.liukrast.santa.client.model.SantaVaultDoorModel;
@@ -33,7 +33,7 @@ public class SantaDoorBlockEntityRenderer implements BlockEntityRenderer<SantaDo
     public void render(SantaDoorBlockEntity blockEntity, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         var model = MODEL_MAP.get(blockEntity.getBlockState().getBlock());
         if(model == null) {
-            SantaConstants.LOGGER.error("Unable to locate renderer for {}", blockEntity.getBlockState());
+            Santa.CONSTANTS.getLogger().error("Unable to locate renderer for {}", blockEntity.getBlockState());
             return;
         }
         var facing = blockEntity.getBlockState().getValue(SantaDoorBlock.FACING);

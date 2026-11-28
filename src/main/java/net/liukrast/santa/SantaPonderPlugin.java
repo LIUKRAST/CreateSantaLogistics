@@ -22,7 +22,7 @@ public class SantaPonderPlugin implements PonderPlugin {
 
     @Override
     public String getModId() {
-        return SantaConstants.MOD_ID;
+        return Santa.CONSTANTS.getModId();
     }
 
     @Override

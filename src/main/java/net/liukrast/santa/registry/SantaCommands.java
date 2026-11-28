@@ -4,7 +4,7 @@ import com.google.common.base.Stopwatch;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.IntegerArgumentType;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.SantaContainer;
 import net.liukrast.santa.world.inventory.SantaMenu;
 import net.liukrast.santa.world.level.block.SantaDocks;
@@ -135,7 +135,7 @@ public class SantaCommands {
                                 .withHoverEvent(new HoverEvent(HoverEvent.Action.SHOW_TEXT, Component.translatable("chat.coordinates.tooltip")))
                 );
         source.sendSuccess(() -> Component.translatable(key, component, i), false);
-        if(logging) SantaConstants.LOGGER.info("Placing Santa's base took {} ms", duration.toMillis());
+        if(logging) Santa.CONSTANTS.getLogger().info("Placing Santa's base took {} ms", duration.toMillis());
         return i;
     }
 

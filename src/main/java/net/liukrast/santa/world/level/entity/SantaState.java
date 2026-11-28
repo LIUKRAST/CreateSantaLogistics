@@ -1,6 +1,6 @@
 package net.liukrast.santa.world.level.entity;
 
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +30,7 @@ public class SantaState extends SavedData {
 
     private static SantaState get(ServerLevel level) {
         return level.getDataStorage()
-                .computeIfAbsent(new Factory<>(SantaState::new, SantaState::load), SantaConstants.MOD_ID + "_santa_state");
+                .computeIfAbsent(new Factory<>(SantaState::new, SantaState::load), Santa.CONSTANTS.getModId() + "_santa_state");
     }
 
     public static SantaState load(CompoundTag tag, HolderLookup.Provider registries) {

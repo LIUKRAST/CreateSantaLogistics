@@ -2,7 +2,7 @@ package net.liukrast.santa.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.level.block.entity.SantaDoorBlockEntity;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
@@ -15,7 +15,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 public class SantaDoorModel implements IModel {
-    private static final ResourceLocation TEXTURE = SantaConstants.id("textures/entity/santa_door.png");
+    private static final ResourceLocation TEXTURE = Santa.CONSTANTS.id("textures/entity/santa_door.png");
 
     private final ModelPart body;
     private final ModelPart lock_1;

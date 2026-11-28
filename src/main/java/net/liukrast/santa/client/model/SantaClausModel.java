@@ -2,7 +2,7 @@ package net.liukrast.santa.client.model;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.liukrast.santa.SantaConstants;
+import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.entity.SantaClaus;
 import net.minecraft.client.model.ArmedModel;
 import net.minecraft.client.model.EntityModel;
@@ -16,7 +16,7 @@ import org.lwjgl.system.NonnullDefault;
 
 @NonnullDefault
 public class SantaClausModel extends EntityModel<SantaClaus> implements ArmedModel {
-    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(SantaConstants.id("santa_claus"), "main");
+    public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(Santa.CONSTANTS.id("santa_claus"), "main");
 
     private final ModelPart body;
     private final ModelPart chest;

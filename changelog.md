@@ -3,4 +3,7 @@ Fixes
 - The Frostburn Engine room in Santa's base could be reached by digging through the ceiling of the house next to it, skipping the vault door
 - The Frostburn Engine in Santa's base no longer heats up, so it can't explode
 
+Changes
+- An overheated Frostburn Engine explodes with power 10 instead of 40 (TNT is 4). Servers can change it with `frostburnExplosionPower` in the server config
+
 The changes to Santa's base apply to bases generated after the update.

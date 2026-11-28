@@ -150,7 +150,7 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
         assert level != null;
         this.level.explode(null, new DamageSource(level.damageSources().damageTypes.getHolderOrThrow(DamageTypes.EXPLOSION), pos),
                 null, pos,
-                40, true, Level.ExplosionInteraction.BLOCK
+                (float) SantaConfig.FROSTBURN_EXPLOSION_POWER.getAsDouble(), true, Level.ExplosionInteraction.BLOCK
         );
     }
 

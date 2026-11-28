@@ -145,6 +145,8 @@
   "santa_logistics.recipe.robo_elf_trading": "Trading with Robo-Elf",
   "santa_logistics.recipe.santa_claus_trading": "Trading with Santa Claus",
   "santa_logistics.tooltip.overclock": "Overclock Amount:",
+  "santa_logistics.tooltip.overheat_cooling": "Pump Cryolite into it to cool it down",
+  "santa_logistics.tooltip.overheat_warning": "Explodes when the temperature bar is full!",
   "santa_logistics.tooltip.temperature": "Temperature:",
   "santa_logistics.tooltip.temperature_per_tick": "per tick"
 }

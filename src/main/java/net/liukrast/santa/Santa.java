@@ -19,6 +19,7 @@ import net.liukrast.santa.world.level.block.SantaDoorBlock;
 import net.liukrast.santa.world.level.block.entity.FrostburnEngineBlockEntity;
 import net.liukrast.santa.world.level.block.entity.SantaDockBlockEntity;
 import net.liukrast.santa.world.level.entity.SantaState;
+import net.liukrast.santa.world.level.levelgen.EngineRoomGuard;
 import net.liukrast.santa.world.level.levelgen.SantaBase;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -82,6 +83,8 @@ public class Santa {
         NeoForge.EVENT_BUS.addListener(this::levelTickPost);
         NeoForge.EVENT_BUS.addListener(this::loadPlayer);
         NeoForge.EVENT_BUS.addListener(this::loadLevel);
+        NeoForge.EVENT_BUS.addListener(EngineRoomGuard::onChorusFruit);
+        NeoForge.EVENT_BUS.addListener(EngineRoomGuard::onEnderPearl);
         eventBus.addListener(SantaContraptionMovementSettings::init);
         eventBus.register(this);
         container.registerConfig(ModConfig.Type.SERVER, SantaConfig.SPEC);

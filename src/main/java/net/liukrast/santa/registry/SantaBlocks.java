@@ -11,6 +11,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.*;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -28,7 +29,7 @@ public class SantaBlocks {
     public static final DeferredBlock<ChristmasTreeBlock> CHRISTMAS_TREE = register("christmas_tree", () -> new ChristmasTreeBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS)));
     public static final DeferredBlock<SantaDockBlock> SANTA_DOCK = register("santa_dock", () -> new SantaDockBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
     public static final DeferredBlock<SantaDoorBlock> SANTA_DOOR = register("santa_door", () -> new SantaDoorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
-    public static final DeferredBlock<SantaDoorBlock> SANTA_VAULT_DOOR = register("santa_vault_door", () -> new SantaVaultDoorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)));
+    public static final DeferredBlock<SantaDoorBlock> SANTA_VAULT_DOOR = register("santa_vault_door", () -> new SantaVaultDoorBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK).pushReaction(PushReaction.BLOCK)));
     public static final DeferredBlock<ElfChargeStationBlock> ELF_CHARGE_STATION = register("elf_charge_station", () -> new ElfChargeStationBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)), SantaStressImpacts.withStressImpact(2));
     public static final DeferredBlock<AmethystBlock> CRYOLITE_BLOCK = register("cryolite_block", () -> new AmethystBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.AMETHYST_BLOCK)));
     public static final DeferredBlock<BuddingAmethystBlock> BUDDING_CRYOLITE = register("budding_cryolite", () -> new BuddingCryoliteBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.BUDDING_AMETHYST)));

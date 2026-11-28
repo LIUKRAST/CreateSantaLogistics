@@ -63,6 +63,8 @@ public class SantaLanguageProvider extends LanguageProvider {
         addPrefixed("tooltip.overclock", "Overclock Amount:");
         addPrefixed("tooltip.temperature", "Temperature:");
         addPrefixed("tooltip.temperature_per_tick", "per tick");
+        addPrefixed("tooltip.overheat_warning", "Explodes when the temperature bar is full!");
+        addPrefixed("tooltip.overheat_cooling", "Pump Cryolite into it to cool it down");
 
         addPrefixed("gui.robo_elf.info_header", "Robo Elf Information:");
         addPrefixed("gui.robo_elf.title", "Activity Stress:");
@@ -130,14 +132,14 @@ public class SantaLanguageProvider extends LanguageProvider {
                 "If temperature reaches a §ccritical §cpoint§r, or it's §cbroken §cwhen §ctemperature §cis §ctoo §chigh§r...",
                 "...the entire engine will §ccollapse §cand §cexplode§r.",
                 "§6Santa§r, has luckily found a solution for us...",
-                "...§bcryolite §ris a very cold and extremely functional liquid to lower your engine's temperature!"
+                "...§bCryolite §ris a very cold and extremely functional liquid to lower your engine's temperature!"
                 );
 
         createPonder("robo_elf",
                 "Interacting with Robo-ELF",
                 "Robo elves can be found in many cold biomes...",
                 "...and will be sleeping oxidized.",
-                "You can use an axe to wax them till they are §aclean§r.",
+                "You can use an axe to deoxidize until they are §aclean§r.",
                 "Every elf has a Charge which will decrease as he does more activities and gets §6stressed§r.",
                 "You can manually charge a robo-elf by holding shift+right-click",
                 "When their charge gets lower, they will automatically try to find a charge station, if possible, and auto-charge"

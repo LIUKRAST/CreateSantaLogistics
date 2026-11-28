@@ -1,8 +1,12 @@
-// 1.21.1	2026-11-28T03:23:15.70703	Tags for minecraft:block mod id santa_logistics
+// 1.21.1	2026-11-28T14:17:15.292531	Tags for minecraft:block mod id santa_logistics
 2fdef6a8f9e92f55ae015287e3740229cc260a4c data/c/tags/block/budding_blocks.json
 3e11b463bf65570298f1bafe3a4fc855829a54c7 data/c/tags/block/clusters.json
+c26adfba2c82727f4295ff37fa5e8541cbd3f679 data/create/tags/block/non_breakable.json
+c26adfba2c82727f4295ff37fa5e8541cbd3f679 data/create/tags/block/non_movable.json
 786ac4c96fa784dece0e2421b39e2848919adb67 data/deployer/tags/block/override_block_capability_fix.json
 3055d56d8320ef5d5fd992d4545f9566656f06f7 data/minecraft/tags/block/crystal_sound_blocks.json
+662d60f78457df46f6879046525699d9f69ec211 data/minecraft/tags/block/dragon_immune.json
 3bbf4afa43420d6b93e0267b501bf7ceae076c30 data/minecraft/tags/block/mineable/axe.json
 beed5963b98bf6315c37cbbb47c6014243cbcd86 data/minecraft/tags/block/mineable/pickaxe.json
 558b7c5eee339f8f626dee3f0c0fbede86a65df5 data/minecraft/tags/block/vibration_resonators.json
+662d60f78457df46f6879046525699d9f69ec211 data/minecraft/tags/block/wither_immune.json

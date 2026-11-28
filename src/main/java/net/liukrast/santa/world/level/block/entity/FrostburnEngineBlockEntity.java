@@ -169,6 +169,12 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
         if(isPlayerSneaking)
             builder = builder.add(Component.literal(" (" + temperature + ")").withStyle(ChatFormatting.GRAY));
         builder.forGoggles(tooltip, 1);
+        if(!creative && temperature > 0) {
+            // Like a reactor: remind players that letting it overheat ends in a large explosion
+            var warning = temperature * 4 >= cfgMax * 3 ? ChatFormatting.RED : ChatFormatting.GOLD;
+            SantaLang.translate("tooltip.overheat_warning").style(warning).forGoggles(tooltip);
+            SantaLang.translate("tooltip.overheat_cooling").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);
+        }
         return true;
     }
 

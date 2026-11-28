@@ -1,8 +1,6 @@
 package net.liukrast.santa;
 
 import net.minecraft.world.item.CreativeModeTab;
-import net.minecraft.resources.ResourceKey;
-import com.simibubi.create.foundation.data.CreateRegistrate;
 import net.liukrast.deployer.lib.helper.Constants;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.logistics.box.PackageItem;
@@ -69,8 +67,6 @@ import java.util.function.Predicate;
 @Mod("santa_logistics")
 public class Santa {
     public static final Constants CONSTANTS = Constants.of("santa_logistics");
-    public static final CreateRegistrate REGISTRATE = SantaRegistrate.create(CONSTANTS.getModId())
-            .defaultCreativeTab((ResourceKey<CreativeModeTab>) null);
 
     public static final int NIGHT_START = 13000;
     public static final int NIGHT_END = 23000;
@@ -79,18 +75,17 @@ public class Santa {
     public static final int EXIT_HEIGTH = 200;
 
     public Santa(IEventBus eventBus, ModContainer container) {
-        Santa.REGISTRATE.registerEventListeners(eventBus);
 
-        SantaBlockEntityTypes.init(eventBus);
-        SantaMenuTypes.init(eventBus);
-        SantaCreativeModeTabs.init(eventBus);
-        SantaBlocks.init(eventBus);
-        SantaEntityTypes.init(eventBus);
-        SantaItems.init(eventBus);
-        SantaAttributes.init(eventBus);
-        SantaDataComponentTypes.init(eventBus);
+        SantaBlockEntityTypes.register(eventBus);
+        SantaMenuTypes.register(eventBus);
+        SantaCreativeModeTabs.register(eventBus);
+        SantaBlocks.register(eventBus);
+        SantaEntityTypes.register(eventBus);
+        SantaItems.register(eventBus);
+        SantaAttributes.register(eventBus);
+        SantaDataComponentTypes.register(eventBus);
         SantaPartialModels.init();
-        SantaAttachmentTypes.init(eventBus);
+        SantaAttachmentTypes.register(eventBus);
         eventBus.addListener(SantaEntityTypes::entityAttributeCreation);
         NeoForge.EVENT_BUS.addListener(this::registerCommands);
         NeoForge.EVENT_BUS.addListener(this::levelTickPost);
@@ -101,9 +96,10 @@ public class Santa {
         eventBus.addListener(SantaContraptionMovementSettings::init);
         eventBus.register(this);
         container.registerConfig(ModConfig.Type.SERVER, SantaConfig.SPEC);
-        SantaFluids.init();
-        SantaRecipeTypes.init(eventBus);
-        SantaRecipeSerializers.init(eventBus);
+        SantaFluidTypes.register(eventBus);
+        SantaFluids.register(eventBus);
+        SantaRecipeTypes.register(eventBus);
+        SantaRecipeSerializers.register(eventBus);
     }
 
     public void registerCommands(RegisterCommandsEvent event) {

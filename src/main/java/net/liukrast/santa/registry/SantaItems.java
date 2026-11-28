@@ -1,5 +1,9 @@
 package net.liukrast.santa.registry;
 
+import net.liukrast.santa.mixin.AllFluidsAccessor;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.BucketItem;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
 import com.simibubi.create.foundation.item.TooltipModifier;
@@ -33,11 +37,22 @@ public class SantaItems {
 
     public static final DeferredItem<Item> SANTA_KEY = register("santa_key", () -> new Item(new Item.Properties().rarity(Rarity.EPIC).stacksTo(1)));
 
+    public static final DeferredItem<BucketItem> CRYOLITE_BUCKET = bucket("cryolite_bucket", SantaFluids.CRYOLITE);
+    public static final DeferredItem<BucketItem> MOLTEN_SUGAR_BUCKET = bucket("molten_sugar_bucket", SantaFluids.MOLTEN_SUGAR);
+
     public static final List<DeferredItem<PresentItem>> PRESENTS = SantaPackages.PRESENTS.stream()
             .map(k -> register(k.type() + "_present", () -> new PresentItem(new Item.Properties().stacksTo(1), k))).toList();
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
+    }
+
+    private static DeferredItem<BucketItem> bucket(String name, Supplier<? extends Fluid> fluid) {
+        return REGISTER.register(name, () -> {
+            var bucket = new BucketItem(fluid.get(), new Item.Properties().craftRemainder(Items.BUCKET).stacksTo(1));
+            AllFluidsAccessor.invokeRegisterFluidDispenseBehavior(bucket);
+            return bucket;
+        });
     }
 
     public static <T extends Item> DeferredItem<T> register(String name, Supplier<T> item) {

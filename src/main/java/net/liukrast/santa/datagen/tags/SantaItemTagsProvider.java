@@ -26,6 +26,7 @@ public class SantaItemTagsProvider extends ItemTagsProvider {
     @Override
     protected void addTags(HolderLookup.Provider provider) {
         tag(Tags.Items.GEMS).add(SantaItems.CRYOLITE_SHARD.get());
+        tag(Tags.Items.BUCKETS).add(SantaItems.CRYOLITE_BUCKET.get(), SantaItems.MOLTEN_SUGAR_BUCKET.get());
 
         tag(SantaTags.Items.SANTA_FOOD_A).add(Items.COOKIE).add(Items.MILK_BUCKET).add(AllFluids.CHOCOLATE.getBucket().orElseThrow());
         tag(SantaTags.Items.SANTA_FOOD_B).add(SantaItems.CANDY_CANE.get());

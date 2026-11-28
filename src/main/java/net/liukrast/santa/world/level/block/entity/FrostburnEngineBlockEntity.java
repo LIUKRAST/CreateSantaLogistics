@@ -9,7 +9,7 @@ import net.liukrast.santa.SantaConfig;
 import net.liukrast.santa.SantaLang;
 import net.liukrast.santa.registry.SantaBlockEntityTypes;
 import net.liukrast.santa.registry.SantaBlocks;
-import net.liukrast.santa.registry.SantaFluids;
+import net.liukrast.santa.registry.SantaFluidTypes;
 import net.liukrast.santa.world.level.block.entity.behaviour.OverclockScrollValueBehaviour;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
@@ -59,7 +59,7 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
 
         @Override
         public int fill(FluidStack resource, FluidAction action) {
-            if (!resource.is(SantaFluids.CRYOLITE.getType())) return 0;
+            if (!resource.is(SantaFluidTypes.CRYOLITE.get())) return 0;
             if (temperature <= 0) return 0;
             int accepted = Math.min(temperature, resource.getAmount());
             if (action.execute()) temperature -= accepted;

@@ -1,5 +1,8 @@
 package net.liukrast.santa.registry;
 
+import net.liukrast.santa.world.level.block.FreezingLiquidBlock;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.block.LiquidBlock;
 import com.simibubi.create.api.stress.BlockStressValues;
 import com.simibubi.create.foundation.item.ItemDescription;
 import com.simibubi.create.foundation.item.KineticStats;
@@ -42,6 +45,11 @@ public class SantaBlocks {
     public static final DeferredBlock<Block> PRIME_CRYOLITE_BLOCK = register("prime_cryolite_block", () -> new Block(BlockBehaviour.Properties.ofFullCopy(Blocks.BEDROCK)));
     public static final DeferredBlock<ScheduleClockBlock> SCHEDULE_CLOCK = register("schedule_clock", () -> new ScheduleClockBlock(BlockBehaviour.Properties.ofFullCopy(Blocks.SPRUCE_PLANKS)));
 
+    public static final DeferredBlock<LiquidBlock> CRYOLITE = REGISTER.register("cryolite", () -> new FreezingLiquidBlock(SantaFluids.FLOWING_CRYOLITE.get(),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable().mapColor(MapColor.COLOR_LIGHT_BLUE).lightLevel(state -> 4)));
+    public static final DeferredBlock<LiquidBlock> MOLTEN_SUGAR = REGISTER.register("molten_sugar", () -> new LiquidBlock(SantaFluids.FLOWING_MOLTEN_SUGAR.get(),
+            BlockBehaviour.Properties.ofFullCopy(Blocks.WATER).noLootTable().mapColor(MapColor.COLOR_RED)));
+
     @SafeVarargs
     private static <T extends Block> DeferredBlock<T> register(String name, Supplier<T> supplier, Consumer<Block>... applications) {
         return register(name, supplier, true, applications);
@@ -64,7 +72,7 @@ public class SantaBlocks {
         return defBlock;
     }
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
         ITEMS.register(eventBus);
     }

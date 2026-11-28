@@ -16,7 +16,7 @@ public class SantaDataComponentTypes {
             .persistent(ItemContainerContents.CODEC)
             .build());
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
     }
 }

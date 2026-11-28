@@ -26,7 +26,7 @@ public class SantaEntityTypes {
     public static final DeferredHolder<EntityType<?>, EntityType<RoboElf>> ROBO_ELF = REGISTER.register("robo_elf", () -> EntityType.Builder.of(RoboElf::new, MobCategory.CREATURE).sized(0.8f, 1f).build("robo_elf"));
     public static final DeferredHolder<EntityType<?>, EntityType<SantaClaus>> SANTA_CLAUS = REGISTER.register("santa_claus", () -> EntityType.Builder.of(SantaClaus::new, MobCategory.CREATURE).sized(2, 2.8f).build("santa_claus"));
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
     }
 

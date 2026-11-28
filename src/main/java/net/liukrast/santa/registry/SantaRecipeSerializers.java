@@ -20,7 +20,7 @@ public class SantaRecipeSerializers {
     public static final Supplier<RecipeSerializer<RoboElfTradingRecipe>> ROBO_ELF_TRADING = REGISTER.register("robo_elf_trading", RoboElfTradingRecipeSerializer::new);
     public static final Supplier<RecipeSerializer<SantaClausTradingRecipe>> SANTA_CLAUS_TRADING = REGISTER.register("santa_claus_trading", SantaClausTradingRecipeSerializer::new);
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
     }
 }

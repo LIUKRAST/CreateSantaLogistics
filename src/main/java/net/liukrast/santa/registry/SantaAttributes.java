@@ -14,7 +14,7 @@ public class SantaAttributes {
 
     public static final Holder<Attribute> MAX_CHARGE = REGISTER.register("max_charge", () -> new RangedAttribute("attribute.name.biomechanical.max_charge", 200, 0, Double.MAX_VALUE));
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
     }
 }

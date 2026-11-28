@@ -18,7 +18,7 @@ public class SantaRecipeTypes {
     public static final Supplier<RecipeType<RoboElfTradingRecipe>> ROBO_ELF_TRADING = REGISTER.register("robo_elf_trading", () -> RecipeType.simple(Santa.CONSTANTS.id("robo_elf_trading")));
     public static final Supplier<RecipeType<SantaClausTradingRecipe>> SANTA_CLAUS_TRADING = REGISTER.register("santa_claus_trading", () -> RecipeType.simple(Santa.CONSTANTS.id("santa_claus_trading")));
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
     }
 }

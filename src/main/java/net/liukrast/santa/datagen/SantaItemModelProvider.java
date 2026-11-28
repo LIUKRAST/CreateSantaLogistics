@@ -23,6 +23,8 @@ public class SantaItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
+        basicItem(SantaItems.CRYOLITE_BUCKET.get());
+        basicItem(SantaItems.MOLTEN_SUGAR_BUCKET.get());
         basicItem(SantaBlocks.SANTA_DOOR.asItem());
         simpleBlockItem(SantaBlocks.SANTA_DOCK.get());
         simpleBlockItem(SantaBlocks.ELF_CHARGE_STATION.get());

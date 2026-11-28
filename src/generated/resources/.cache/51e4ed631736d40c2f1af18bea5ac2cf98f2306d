@@ -1,7 +1,8 @@
-// 1.21.1	2025-12-21T02:46:37.1027996	Item Models: santa_logistics
+// 1.21.1	2026-11-28T21:07:40.583904	Item Models: santa_logistics
 25af13465cf4f6408f3419d5800aac217401a8c6 assets/santa_logistics/models/item/blue_present.json
 6bc87b57f91a46a6ea3521d2e50a9e49d0c36a1a assets/santa_logistics/models/item/candy_cane.json
 7e487bab94ed7b6eb505fef145dc6a248d32f743 assets/santa_logistics/models/item/christmas_tree.json
+cc6a8e93c7bc6d9cb07f00b35bd2386fe44cf845 assets/santa_logistics/models/item/cryolite_bucket.json
 574a81b430fe607383de4b78e470646ebf72e765 assets/santa_logistics/models/item/cryolite_cluster.json
 285b74889d006cc78a2f4b1e745e31c3d7448698 assets/santa_logistics/models/item/cryolite_powder.json
 d8791ae8539fa6e25bc2dd065c857ec6f4fe5dbc assets/santa_logistics/models/item/cryolite_shard.json
@@ -10,6 +11,7 @@ f5ceddac71d4c43135d6827d1527c9c000775cc0 assets/santa_logistics/models/item/gree
 62be92a3fd66c33954b6f08de22d2f58248e6eb5 assets/santa_logistics/models/item/green_present.json
 a6d9de33b29b6580269030a6931ce108480f7578 assets/santa_logistics/models/item/large_cryolite_bud.json
 bde06f012e3e6d9f288e55fb650b05a16fd11a4f assets/santa_logistics/models/item/medium_cryolite_bud.json
+a229e7d2588dfc7a5c32d2acfee5dd46100d3cc8 assets/santa_logistics/models/item/molten_sugar_bucket.json
 74257709830281d4c484cad4f0bc76b5673ba40e assets/santa_logistics/models/item/red_present.json
 f851655dfc14affbec830a72c70822bd634f7fe6 assets/santa_logistics/models/item/red_tree_present.json
 63ec6c618a3a23eab4cab9c52d7d3250de9b516e assets/santa_logistics/models/item/robo_elf_spawn_egg.json

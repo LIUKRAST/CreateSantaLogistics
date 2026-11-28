@@ -26,7 +26,7 @@ public class SantaMenuTypes {
     public static final DeferredHolder<MenuType<?>, MenuType<SantaMenu>> SANTA_MENU = REGISTER.register("santa_menu", () -> IMenuTypeExtension.create(SantaMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<RoboElfMenu>> ROBO_ELF_MENU = REGISTER.register("robo_elf_menu", () -> IMenuTypeExtension.create(RoboElfMenu::new));
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
     }
 

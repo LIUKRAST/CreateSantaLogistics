@@ -19,6 +19,8 @@ public class SantaBlockStateProvider extends BlockStateProvider {
 
     @Override
     protected void registerStatesAndModels() {
+        fluid(SantaBlocks.CRYOLITE.get(), "cryolite");
+        fluid(SantaBlocks.MOLTEN_SUGAR.get(), "molten_sugar");
         horizontalBlock(SantaBlocks.ELF_CHARGE_STATION.get());
         MultiPartAPIStateHelper.multiPartBlock(this, SantaBlocks.CHRISTMAS_TREE.get());
         simpleCubeAll(SantaBlocks.CRYOLITE_BLOCK.get());
@@ -79,5 +81,9 @@ public class SantaBlockStateProvider extends BlockStateProvider {
                 Santa.CONSTANTS.id(key, args),
                 this.models().existingFileHelper
         );
+    }
+
+    private void fluid(Block block, String name) {
+        simpleBlock(block, models().getBuilder(name).texture("particle", modLoc("fluid/" + name + "_still")));
     }
 }

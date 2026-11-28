@@ -32,7 +32,7 @@ public class SantaBlockEntityTypes {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ElfChargeStationBlockEntity>> ELF_CHARGE_STATION = REGISTER.register("elf_charge_station", () -> BlockEntityType.Builder.of(ElfChargeStationBlockEntity::new, SantaBlocks.ELF_CHARGE_STATION.get()).build(null));
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FrostburnEngineBlockEntity>> FROSTBURN_ENGINE = REGISTER.register("frostburn_engine", () -> BlockEntityType.Builder.of(FrostburnEngineBlockEntity::new, SantaBlocks.FROSTBURN_ENGINE.get()).build(null));
 
-    public static void init(IEventBus eventBus) {
+    public static void register(IEventBus eventBus) {
         REGISTER.register(eventBus);
     }
 

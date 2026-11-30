@@ -53,6 +53,7 @@ neoForge {
         client {
             client()
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            programArgument "--username=dih"
         }
 
         server {

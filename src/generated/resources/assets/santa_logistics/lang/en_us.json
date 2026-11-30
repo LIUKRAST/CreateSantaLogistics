@@ -148,5 +148,7 @@
   "santa_logistics.tooltip.overheat_cooling": "Pump Cryolite into it to cool it down",
   "santa_logistics.tooltip.overheat_warning": "Explodes when the temperature bar is full!",
   "santa_logistics.tooltip.temperature": "Temperature:",
-  "santa_logistics.tooltip.temperature_per_tick": "per tick"
+  "santa_logistics.tooltip.temperature_per_tick": "per tick",
+  "tag.item.santa_logistics.santa_food_a": "Santa's Snacks",
+  "tag.item.santa_logistics.santa_food_b": "Santa's Sweets"
 }

@@ -4,10 +4,12 @@ import net.liukrast.santa.Santa;
 import net.liukrast.santa.SantaLang;
 import net.liukrast.santa.registry.SantaBlocks;
 import net.liukrast.santa.registry.SantaItems;
+import net.liukrast.santa.registry.SantaTags;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.data.PackOutput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.ItemLike;
+import net.neoforged.neoforge.common.Tags;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
 public class SantaLanguageProvider extends LanguageProvider {
@@ -29,6 +31,8 @@ public class SantaLanguageProvider extends LanguageProvider {
         addReplaced("fluid.%s.molten_sugar", "Molten Sugar");
         add(SantaBlocks.CRYOLITE_BLOCK.get(), "Block of Cryolite");
         addReplaced("itemGroup.%s", "Create: Santa Logistics");
+        add(Tags.getTagTranslationKey(SantaTags.Items.SANTA_FOOD_A), "Santa's Snacks");
+        add(Tags.getTagTranslationKey(SantaTags.Items.SANTA_FOOD_B), "Santa's Sweets");
 
         /* ITEM DESCRIPTIONS */
         addShiftSummary(SantaBlocks.PRIME_CRYOLITE_BLOCK.get(), "Creative-only infinite cryolite generator");

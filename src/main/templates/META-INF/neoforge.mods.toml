@@ -45,3 +45,17 @@ type = "required"
 versionRange = "${deployer_version_range}"
 ordering = "NONE"
 side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "constants_manager"
+type = "required"
+versionRange = "[1.0.0,2.0.0)"
+ordering = "NONE"
+side = "BOTH"
+
+[[dependencies."${mod_id}"]]
+modId = "multipart_api"
+type = "required"
+versionRange = "[1.1.0,2.0.0)"
+ordering = "NONE"
+side = "BOTH"

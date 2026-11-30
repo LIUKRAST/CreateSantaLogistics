@@ -106,7 +106,7 @@ dependencies {
     implementation fileTree(dir: "${rootDir}/libs", include: ['*.jar'])
 
     // Bundled inside the Santa jar
-    jarJar(implementation("net.liukrast:multipart_api-${minecraft_version}:${multipart_api_version}"))
+    implementation(jarJar("net.liukrast:multipart_api-${minecraft_version}:${multipart_api_version}") { version { strictly "[${multipart_api_version},2.0.0)"; prefer "${multipart_api_version}" } })
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

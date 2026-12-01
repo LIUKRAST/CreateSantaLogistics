@@ -32,6 +32,7 @@ import java.util.List;
 @NonnullDefault
 public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
     private int temperature = 0;
+    private double pendingHeat = 0;
     @SuppressWarnings("NotNullFieldNotInitialized")
     public ScrollValueBehaviour overclock;
     private boolean creative = false;
@@ -106,7 +107,9 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
 
     @Override
     public float calculateAddedStressCapacity() {
-        return (float) (super.calculateAddedStressCapacity() * overclock.value * SantaConfig.FROSTBURN_MULTIPLIER.getAsDouble());
+        float capacity = (float) (super.calculateAddedStressCapacity() * overclock.value * SantaConfig.FROSTBURN_MULTIPLIER.getAsDouble());
+        lastCapacityProvided = capacity;
+        return capacity;
     }
 
     @Override
@@ -137,10 +140,14 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
     public void tick() {
         super.tick();
         int cfgMax = SantaConfig.FROSTBURN_EXPLODE.getAsInt();
-        if(!creative) temperature = (int)Mth.clamp(temperature + overclock.value* SantaConfig.FROSTBURN_TEMPERATURE_INCREASE.getAsDouble(), 0, cfgMax);
+        if(!creative) {
+            pendingHeat += overclock.value * SantaConfig.FROSTBURN_TEMPERATURE_INCREASE.getAsDouble();
+            int heat = (int) pendingHeat;
+            pendingHeat -= heat;
+            temperature = Mth.clamp(temperature + heat, 0, cfgMax);
+        }
         assert level != null;
         if(temperature >= cfgMax && !level.isClientSide && !creative) explode();
-        // The client smooths the temperature between updates, so twice a second is enough
         if(level.getGameTime() % 10 == 0) sendData();
     }
 
@@ -170,7 +177,6 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
             builder = builder.add(Component.literal(" (" + temperature + ")").withStyle(ChatFormatting.GRAY));
         builder.forGoggles(tooltip, 1);
         if(!creative && temperature > 0) {
-            // Like a reactor: remind players that letting it overheat ends in a large explosion
             var warning = temperature * 4 >= cfgMax * 3 ? ChatFormatting.RED : ChatFormatting.GOLD;
             SantaLang.translate("tooltip.overheat_warning").style(warning).forGoggles(tooltip);
             SantaLang.translate("tooltip.overheat_cooling").style(ChatFormatting.DARK_GRAY).forGoggles(tooltip, 1);

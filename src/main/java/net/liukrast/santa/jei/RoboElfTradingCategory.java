@@ -22,7 +22,7 @@ public class RoboElfTradingCategory extends AbstractRecipeCategory<RecipeHolder<
         super(
                 SantaJEIRecipeTypes.ROBO_ELF_TRADING,
                 Component.translatable("santa_logistics.recipe.robo_elf_trading"),
-                helper.createDrawableItemLike(SantaItems.ROBO_ELF_SPAWN_EGG.get()), //TODO: Replace with 3D robo elf
+                helper.createDrawableItemLike(SantaItems.ROBO_ELF_SPAWN_EGG.get()),
                 128, 54
         );
     }

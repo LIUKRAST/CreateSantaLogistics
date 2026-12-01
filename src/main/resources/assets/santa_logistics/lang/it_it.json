@@ -81,6 +81,7 @@
   "santa_logistics.gui.santa_dock.status": "Stato:",
   "santa_logistics.gui.santa_dock.status.connected": "Connesso",
   "santa_logistics.gui.santa_dock.status.connected.info_header": "Babbo Natale passerà per questo Attracco questa notte",
+  "santa_logistics.gui.santa_dock.status.connected.pass_time": "Passaggio alle %s",
   "santa_logistics.gui.santa_dock.status.error": "Errore",
   "santa_logistics.gui.santa_dock.status.error.already_taken": "Indirizzo già preso",
   "santa_logistics.gui.santa_dock.status.error.info_header": "Motivo:",

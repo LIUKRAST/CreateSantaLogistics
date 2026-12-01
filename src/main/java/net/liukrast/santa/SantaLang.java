@@ -17,7 +17,6 @@ public class SantaLang extends Lang {
         return Component.translatable(Santa.CONSTANTS.getModId() + "." + key, args1);
     }
 
-    //
 
     public static LangBuilder builder() {
         return new LangBuilder(Santa.CONSTANTS.getModId());

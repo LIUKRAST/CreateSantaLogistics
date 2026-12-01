@@ -56,10 +56,7 @@ public class FrostburnEngineBlock extends AbstractMultipartBlock implements IRot
 
     @Override
     public void onPlace(BlockState state, Level worldIn, BlockPos pos, BlockState oldState, boolean isMoving) {
-        // onBlockAdded is useless for init, as sometimes the BE gets re-instantiated
 
-        // however, if a block change occurs that does not change kinetic connections,
-        // we can prevent a major re-propagation here
 
         BlockEntity blockEntity = worldIn.getBlockEntity(pos);
         if (blockEntity instanceof KineticBlockEntity kineticBlockEntity) {
@@ -113,7 +110,6 @@ public class FrostburnEngineBlock extends AbstractMultipartBlock implements IRot
         if (kbe.preventSpeedUpdate > 0)
             return;
 
-        // Remove previous information when a block is added
         kbe.warnOfMovement();
         kbe.clearKineticInformation();
         kbe.updateSpeed = true;
@@ -211,16 +207,6 @@ public class FrostburnEngineBlock extends AbstractMultipartBlock implements IRot
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
-        /*int index = state.getValue(getPartsProperty());
-        if(index == 10 || index > 26) return InteractionResult.PASS;
-        var statePos = getPositions().get(index);
-        var direction = getDirection(state);
-        BlockPos origin = getOrigin(pos, statePos, direction);
-        BlockPos ten = getPositions().get(10);
-        if(!level.isClientSide) return InteractionResult.SUCCESS;
-        if(!(level.getBlockEntity(getRelative(origin, ten, direction)) instanceof FrostburnEngineBlockEntity be)) return InteractionResult.PASS;
-        Minecraft.getInstance().setScreen(new FrostburnEngineScreen(be.overclock));
-        return InteractionResult.SUCCESS;*/
         return super.useWithoutItem(state, level, pos, player, hitResult);
     }
 

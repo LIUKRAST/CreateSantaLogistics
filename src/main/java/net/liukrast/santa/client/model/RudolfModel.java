@@ -45,6 +45,7 @@ public class RudolfModel extends Model {
     private final ModelPart front_right_leg;
     private final ModelPart front_right_foot;
     private final ModelPart engine;
+    private final ModelPart[][] feet;
 
     public RudolfModel(ModelPart root) {
         super(RenderType::entityCutoutNoCull);
@@ -83,6 +84,16 @@ public class RudolfModel extends Model {
         this.front_right_leg = this.front_right.getChild("front_right_leg");
         this.front_right_foot = this.front_right_leg.getChild("front_right_foot");
         this.engine = this.body.getChild("engine");
+        this.feet = new ModelPart[][]{
+                {front_left, front_left_leg, front_left_foot},
+                {front_right, front_right_leg, front_right_foot},
+                {back_left, back_left_leg, back_left_foot},
+                {back_right, back_right_leg, back_right_foot},
+                {front_left2, front_left_leg2, front_left_foot2},
+                {front_right2, front_right_leg2, front_right_foot2},
+                {back_left2, back_left_leg2, back_left_foot2},
+                {back_right2, back_right_leg2, back_right_foot3},
+        };
     }
 
     public static LayerDefinition createBodyLayer() {
@@ -222,31 +233,43 @@ public class RudolfModel extends Model {
 
 
         /* 2 */
+        float age2 = ageInTicks + 2.5f;
 
-        front_left2.y= Mth.sin(ageInTicks/5)-2;
-        front_left2.z= -Mth.cos(ageInTicks/5)-14;
 
-        front_left_leg2.xRot = Mth.sin(ageInTicks/5)*0.2f+0.5f;
+        front_left2.y= Mth.sin(age2/5)-2;
+        front_left2.z= -Mth.cos(age2/5)-14;
 
-        front_right2.y= -Mth.sin(ageInTicks/5)-2;
-        front_right2.z= Mth.cos(ageInTicks/5)-14;
+        front_left_leg2.xRot = Mth.sin(age2/5)*0.2f+0.5f;
 
-        front_right_leg2.xRot = Mth.cos(ageInTicks/5)*0.2f+0.5f;
+        front_right2.y= -Mth.sin(age2/5)-2;
+        front_right2.z= Mth.cos(age2/5)-14;
 
-        back_left2.y= -Mth.cos(ageInTicks/5)-2;
-        back_left2.z= Mth.sin(ageInTicks/5);
+        front_right_leg2.xRot = Mth.cos(age2/5)*0.2f+0.5f;
 
-        back_left_leg2.xRot = -Mth.cos(ageInTicks/5)*0.2f+0.5f;
+        back_left2.y= -Mth.cos(age2/5)-2;
+        back_left2.z= Mth.sin(age2/5);
 
-        back_right2.y= Mth.cos(ageInTicks/5)-2;
-        back_right2.z= -Mth.sin(ageInTicks/5);
+        back_left_leg2.xRot = -Mth.cos(age2/5)*0.2f+0.5f;
 
-        back_right_leg2.xRot = Mth.sin(ageInTicks/5)*0.2f+0.5f;
+        back_right2.y= Mth.cos(age2/5)-2;
+        back_right2.z= -Mth.sin(age2/5);
 
-        tail2.xRot = Mth.sin(ageInTicks)*0.1f+0.5f;
+        back_right_leg2.xRot = Mth.sin(age2/5)*0.2f+0.5f;
 
-        neck2.xRot = Mth.sin(ageInTicks/5)*0.1f+0.7f;
+        tail2.xRot = Mth.sin(age2)*0.1f+0.5f;
+
+        neck2.xRot = Mth.sin(age2/5)*0.1f+0.7f;
         head2.xRot = -neck2.xRot;
+    }
+
+    public void translateToBody(PoseStack poseStack, boolean second) {
+        bone.translateAndRotate(poseStack);
+        (second ? body2 : body).translateAndRotate(poseStack);
+    }
+
+    public void translateToFoot(PoseStack poseStack, boolean second, int foot) {
+        translateToBody(poseStack, second);
+        for (ModelPart part : feet[(second ? 4 : 0) + foot]) part.translateAndRotate(poseStack);
     }
 
     @Override

@@ -90,19 +90,17 @@ public class SantaClausEatGoal extends Goal {
                 }
                 return;
             }
-            if(extraData.isPresent()) {
-                var ed = extraData.get();
-                if(ItemStack.isSameItemSameComponents(ed.recipe().result(), recipe.get().value().result())) {
-                    player.setData(SantaAttachmentTypes.SANTA_TRADE_PROGRESS, Optional.of(ed.increment()));
-                } else {
-                    player.setData(SantaAttachmentTypes.SANTA_TRADE_PROGRESS, Optional.of(new SantaTradeProgress(1, recipe.get().value())));
-                }
-            } else player.setData(SantaAttachmentTypes.SANTA_TRADE_PROGRESS, Optional.of(new SantaTradeProgress(1, recipe.get().value())));
+            var value = recipe.get().value();
+            int progress = 1;
+            if(extraData.isPresent() && ItemStack.isSameItemSameComponents(extraData.get().recipe().result(), value.result()))
+                progress = extraData.get().progress() + 1;
             santa.getMainHandItem().consume(1, santa);
-            if(santa.getMainHandItem().isEmpty() && extraData.isPresent() && extraData.get().progress() >= recipe.get().value().input().count()) {
-                player.setData(SantaAttachmentTypes.SANTA_TRADE_PROGRESS, Optional.of(new SantaTradeProgress(extraData.get().progress() - recipe.get().value().input().count(), recipe.get().value())));
-                santa.setItemInHand(InteractionHand.MAIN_HAND, recipe.get().value().result());
+            if(progress >= value.input().count()) {
+                progress -= value.input().count();
+                if(santa.getMainHandItem().isEmpty()) santa.setItemInHand(InteractionHand.MAIN_HAND, value.result().copy());
+                else santa.spawnAtLocation(value.result().copy());
             }
+            player.setData(SantaAttachmentTypes.SANTA_TRADE_PROGRESS, progress > 0 ? Optional.of(new SantaTradeProgress(progress, value)) : Optional.empty());
             canContinueUse = false;
         }
     }

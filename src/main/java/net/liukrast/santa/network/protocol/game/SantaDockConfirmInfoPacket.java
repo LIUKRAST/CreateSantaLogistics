@@ -33,7 +33,6 @@ public record SantaDockConfirmInfoPacket(String address, BlockPos pos) implement
     public void handle(IPayloadContext context) {
         var player = context.player();
         ServerLevel level = (ServerLevel) player.level();
-        // Only the player with this dock's menu open can rename it; this also keeps clients from loading chunks anywhere
         if(!(player.containerMenu instanceof SantaDockMenu menu) || !menu.pos.equals(pos)) return;
         if(address.length() > MAX_ADDRESS_LENGTH) return;
         if(!(level.getBlockEntity(pos) instanceof SantaDockBlockEntity be)) return;

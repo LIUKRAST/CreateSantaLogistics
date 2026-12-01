@@ -27,8 +27,8 @@ public class RoboElfFindStationGoal extends MoveToBlockGoal {
 
     @Override
     public boolean canUse() {
-        if(elf.getStress() >= 70) return false;
-        if(elf.getCharge()/elf.getMaxCharge() >= (SantaConfig.ELF_RECHARGE_PERCENTAGE.getAsInt()/100f)) return false;
+        if(elf.getStress() > SantaConfig.ELF_OVERSTRESS_PERCENTAGE.getAsInt()) return false;
+        if(elf.getCharge()/elf.getMaxCharge() >= (SantaConfig.ELF_RECHARGE_PERCENTAGE.getAsInt()/100f) && elf.getCharge() >= elf.getRequiredCharge()) return false;
         return this.findNearestBlock();
     }
 

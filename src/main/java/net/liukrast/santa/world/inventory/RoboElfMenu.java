@@ -52,11 +52,11 @@ public class RoboElfMenu extends AbstractContainerMenu {
 
     @Override
     public ItemStack quickMoveStack(Player player, int index) {
-        return ItemStack.EMPTY; //TODO: Make quick move stack in inventory
+        return ItemStack.EMPTY;
     }
 
     @Override
     public boolean stillValid(Player player) {
-        return true; //TODO: Entity info
+        return true;
     }
 }

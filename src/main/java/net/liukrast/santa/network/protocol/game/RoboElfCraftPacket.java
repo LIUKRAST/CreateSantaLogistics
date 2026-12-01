@@ -32,7 +32,6 @@ public record RoboElfCraftPacket(int entityId, int craftIndex, int amount) imple
         ServerLevel level = player.serverLevel();
         Entity entity = level.getEntity(entityId);
         if(entity == null || !entity.isAlive() || !(entity instanceof RoboElf roboElf)) return;
-        // Only the player trading with this elf, through its menu, can queue work
         if(!(player.containerMenu instanceof RoboElfMenu menu) || menu.entity != roboElf) return;
         roboElf.enqueueWork(craftIndex, amount, player);
     }

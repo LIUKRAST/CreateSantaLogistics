@@ -8,6 +8,8 @@ import net.liukrast.santa.registry.SantaBlockEntityTypes;
 import net.liukrast.santa.world.inventory.SantaDockMenu;
 import net.liukrast.santa.world.level.block.SantaDockBlock;
 import net.liukrast.santa.world.level.block.SantaDocks;
+import net.liukrast.santa.world.level.block.ScheduleClockBlock;
+import net.liukrast.santa.world.level.route.SantaRoute;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -175,6 +177,14 @@ public class SantaDockBlockEntity extends BaseContainerBlockEntity implements IH
             SantaLang.translate("gui.santa_dock.status.connected.info_header")
                     .style(ChatFormatting.GRAY)
                     .forGoggles(tooltip);
+            SantaRoute route = SantaRoute.synced();
+            int tick = route == null ? -1 : route.dockTick(getBlockPos());
+            if(tick >= 0) {
+                SantaLang.translate("gui.santa_dock.status.connected.pass_time", Component.literal(ScheduleClockBlock.formatTime(tick))
+                                .withStyle(ChatFormatting.AQUA))
+                        .style(ChatFormatting.DARK_GRAY)
+                        .forGoggles(tooltip, 1);
+            }
         } else if(state == SantaDockBlock.State.ERROR) {
             SantaLang.translate("gui.santa_dock.status.error.info_header")
                     .style(ChatFormatting.GRAY)

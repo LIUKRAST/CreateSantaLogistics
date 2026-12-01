@@ -74,6 +74,7 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
     private static final EntityDataAccessor<Integer> QUEUE_ID = SynchedEntityData.defineId(RoboElf.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> CRAFTED_ID = SynchedEntityData.defineId(RoboElf.class, EntityDataSerializers.INT);
     public static final int MAX_QUEUE = 18;
+    public static final int PACKAGE_ENERGY = 20;
 
     private static final List<QueueEntry> DATAFIXER_TRADES = List.of(
             new QueueEntry(Items.SNOW_BLOCK.getDefaultInstance(), 10, 10),
@@ -100,7 +101,6 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
     @Override
     public @Nullable SpawnGroupData finalizeSpawn(ServerLevelAccessor level, DifficultyInstance difficulty, MobSpawnType spawnType, @Nullable SpawnGroupData spawnGroupData) {
         if(spawnType == MobSpawnType.NATURAL || spawnType == MobSpawnType.CHUNK_GENERATION) {
-            //Any value but clean
             setOxidation(OxidationStage.values()[1+level.getRandom().nextInt(OxidationStage.values().length-1)]);
             setCharge(level.getRandom().nextFloat()*getMaxCharge());
         }
@@ -116,7 +116,6 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
         this.goalSelector.addGoal(1, new NearestNonCombatTargetGoal<>(this, PackageEntity.class, true, pack -> pack instanceof PackageEntity pe && !(pe.box.getItem() instanceof PresentItem)));
         this.goalSelector.addGoal(1, new RoboElfCollectPackageGoal(this, 1.25, false));
         this.goalSelector.addGoal(1, new RoboElfDeliverCraftGoal(this, 1.25, false));
-        // Secondary tasks
         this.goalSelector.addGoal(2, new FloatGoal(this));
         this.goalSelector.addGoal(3, new PanicGoal(this, 1.25));
         this.goalSelector.addGoal(4, new WaterAvoidingRandomStrollGoal(this, 1.0));
@@ -224,6 +223,14 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
         return chargeStation != null && !chargeStation.isRemoved();
     }
 
+    public float getRequiredCharge() {
+        var next = queue.peek();
+        float required = next == null ? 0 : next.getSecond().energy();
+        if(PackageItem.isPackage(getMainHandItem()) && !(getMainHandItem().getItem() instanceof PresentItem))
+            required = Math.max(required, PACKAGE_ENERGY);
+        return required;
+    }
+
     public int getQueueSize() {
         return entityData.get(QUEUE_ID);
     }
@@ -290,13 +297,11 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
             UUID uuid = entry.getUUID("Owner");
 
             QueueEntry info;
-            //DATA FIXING
             if(entry.contains("Id", Tag.TAG_INT)) {
                 int index = entry.getInt("Id");
                 if(index < 0 || index >= DATAFIXER_TRADES.size()) continue;
                 info = DATAFIXER_TRADES.get(index);
             } else {
-                // Saved as "Value"; up to 1.0.2 it was read back from "Entry", so the queue was lost on every reload
                 Optional<QueueEntry> opt = QueueEntry.CODEC.parse(registryAccess().createSerializationContext(NbtOps.INSTANCE), entry.getCompound(entry.contains("Value") ? "Value" : "Entry"))
                         .resultOrPartial((error) -> Santa.CONSTANTS.getLogger().error("Tried to load invalid item: '{}'", error));
                 if(opt.isEmpty()) continue;
@@ -497,7 +502,6 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
     private boolean extractFromPlayer(SizedIngredient[] costs, Player player) {
         Inventory inventory = player.getInventory();
 
-        // Verification
         for (SizedIngredient cost : costs) {
             if (cost == null) continue;
             int needed = cost.count();
@@ -511,7 +515,6 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
             if (needed > 0) return false;
         }
 
-        // Extraction
         for (SizedIngredient cost : costs) {
             if (cost == null) continue;
             int toRemove = cost.count();
@@ -529,7 +532,6 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
         return true;
     }
 
-    // Might want to sort this list by how much trust each user has
     public void setCrafted(UUID owner, ItemStack stack) {
         this.crafted.offer(Pair.of(owner, stack));
     }

@@ -62,7 +62,7 @@ public class ScheduleClockBlock extends AbstractFacingMultipartBlock implements 
         return true;
     }
 
-    private String formatTime(long time) {
+    public static String formatTime(long time) {
         time = time%24000;
         int totalMinutes = (int) ((time + 6000) % 24000 * 1440 / 24000);
 

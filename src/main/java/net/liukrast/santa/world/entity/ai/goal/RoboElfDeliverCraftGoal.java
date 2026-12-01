@@ -27,7 +27,6 @@ public class RoboElfDeliverCraftGoal extends MeleeAttackGoal {
 
     @Override
     protected void checkAndPerformAttack(@NotNull LivingEntity target) {
-        //super.checkAndPerformAttack(target);
         if(!this.canPerformAttack(target)) return;
         this.resetAttackCooldown();
         var info = roboElf.getCrafted().poll();

@@ -39,6 +39,8 @@ import net.neoforged.neoforge.common.damagesource.DamageContainer;
 import org.jetbrains.annotations.Nullable;
 import org.lwjgl.system.NonnullDefault;
 
+import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.item.ItemStack;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -186,9 +188,7 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
 
             var state = (getAnimationState() == State.SLEEPING);
             if (shouldBeGone) {
-                //TODO: Spawn particles
                 ((ServerLevel)level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.SNOW_BLOCK.getDefaultInstance()), getX(), getY(), getZ(), 40, 1, 0, 1, 0.4);
-                SantaState.setState((ServerLevel) level(), false);
                 this.discard();
             } else if (state != shouldSleep) {
                 setAnimationState(shouldSleep ? State.SLEEPING : State.IDLE);
@@ -213,6 +213,36 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
     }
 
     @Override
+    public void remove(RemovalReason reason) {
+        if(reason.shouldDestroy() && level() instanceof ServerLevel serverLevel) {
+            SantaState.storeHeld(serverLevel, getMainHandItem(), getLastItemOwner());
+            setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            SantaState.setState(serverLevel, false);
+        }
+        super.remove(reason);
+    }
+
+    @Override
+    protected void onBelowWorld() {
+        if(!(level() instanceof ServerLevel serverLevel)) return;
+        BlockPos origin = SantaBase.getPos(serverLevel);
+        if(origin == null) {
+            discard();
+            return;
+        }
+        setDeltaMovement(Vec3.ZERO);
+        resetFallDistance();
+        getNavigation().stop();
+        teleportTo(origin.getX() + 0.5, origin.getY(), origin.getZ() + 0.5);
+        serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.SNOW_BLOCK.getDefaultInstance()), getX(), getY(), getZ(), 40, 1, 0, 1, 0.4);
+    }
+
+    @Override
+    public boolean canChangeDimensions(Level oldLevel, Level newLevel) {
+        return false;
+    }
+
+    @Override
     public boolean isInvulnerable() {
         return true;
     }
@@ -223,7 +253,6 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
         SantaAttachmentTypes.trust(player, -40);
         if(level().isClientSide) return true;
         ((ServerLevel)level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.SNOW_BLOCK.getDefaultInstance()), getX(), getY(), getZ(), 40, 1, 0, 1, 0.4);
-        //TODO: Push
         return true;
     }
 
@@ -265,7 +294,7 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
         if(getMainHandItem().isEmpty()) return super.mobInteract(player, hand);
         var last = getLastItemOwner();
-        if(last == null) return super.mobInteract(player, hand);
+        if(last == null || !last.equals(player.getUUID())) return super.mobInteract(player, hand);
         player.getInventory().add(getMainHandItem());
         if(getMainHandItem().isEmpty()) setLastItemOwner(null);
         return InteractionResult.SUCCESS;

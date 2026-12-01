@@ -65,7 +65,6 @@ public class PresentItem extends PackageItem implements PackageProvidesCustomCon
         return getContents(box);
     }
 
-    /** Packagers and saws never unwrap presents: only the addressee can open them. */
     @Override
     public boolean canBeHandled(ItemStack box) {
         return false;

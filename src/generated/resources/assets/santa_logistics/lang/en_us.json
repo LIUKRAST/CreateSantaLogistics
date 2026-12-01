@@ -81,6 +81,7 @@
   "santa_logistics.gui.santa_dock.status": "Status:",
   "santa_logistics.gui.santa_dock.status.connected": "Connected",
   "santa_logistics.gui.santa_dock.status.connected.info_header": "Santa will pass by this dock tonight",
+  "santa_logistics.gui.santa_dock.status.connected.pass_time": "Passing at %s",
   "santa_logistics.gui.santa_dock.status.error": "Error",
   "santa_logistics.gui.santa_dock.status.error.already_taken": "Address taken",
   "santa_logistics.gui.santa_dock.status.error.info_header": "Reason:",

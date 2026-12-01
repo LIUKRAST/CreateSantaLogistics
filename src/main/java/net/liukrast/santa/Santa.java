@@ -23,6 +23,7 @@ import net.liukrast.santa.world.level.block.entity.SantaDockBlockEntity;
 import net.liukrast.santa.world.level.entity.SantaState;
 import net.liukrast.santa.world.level.levelgen.EngineRoomGuard;
 import net.liukrast.santa.world.level.levelgen.SantaBase;
+import net.liukrast.santa.world.level.route.SantaRoute;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -57,8 +58,12 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 
+import org.jetbrains.annotations.Nullable;
+
+import java.util.Collection;
 import java.util.Collections;
-import java.util.Comparator;
+import java.util.UUID;
+import net.minecraft.world.InteractionHand;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
@@ -71,13 +76,14 @@ public class Santa {
     public static final int NIGHT_START = 13000;
     public static final int NIGHT_END = 23000;
     public static final int LEAVE_DURATION = 200;
-    public static final int EXIT_LENGTH = 100;
+    public static final int EXIT_LENGTH = 300;
     public static final int EXIT_HEIGTH = 200;
 
     public Santa(IEventBus eventBus, ModContainer container) {
 
         SantaBlockEntityTypes.register(eventBus);
         SantaMenuTypes.register(eventBus);
+        SantaParticleTypes.register(eventBus);
         SantaCreativeModeTabs.register(eventBus);
         SantaBlocks.register(eventBus);
         SantaEntityTypes.register(eventBus);
@@ -123,11 +129,8 @@ public class Santa {
         if(time > Santa.NIGHT_START-Santa.LEAVE_DURATION && time < Santa.NIGHT_END+Santa.LEAVE_DURATION) {
             if(!firedNightStart) {
                 firedNightStart = true;
-                List<Map.Entry<BlockPos, String>> ordered = map.entrySet().stream()
-                        .sorted(Comparator.comparingDouble(e -> e.getKey().distSqr(origin)))
-                        .toList();
-                PacketDistributor.sendToAllPlayers(new SantaPositionUpdatePacket(origin, ordered.stream().map(Map.Entry::getKey).toList()));
                 SantaDocks.get(level).updateQueuedDocks();
+                SantaBase.sendUpdate(level, origin);
                 BlockPos door = origin.offset(-2,0,5);
                 BlockState state = level.getBlockState(door);
                 if(state.is(SantaBlocks.SANTA_DOOR)) {
@@ -152,6 +155,12 @@ public class Santa {
                     SantaClaus claus = SantaEntityTypes.SANTA_CLAUS.get().create(level);
                     assert claus != null;
                     claus.setPos(origin.getCenter());
+                    UUID owner = SantaState.heldOwner(level);
+                    ItemStack held = SantaState.takeHeld(level);
+                    if(!held.isEmpty()) {
+                        claus.setItemInHand(InteractionHand.MAIN_HAND, held);
+                        claus.setLastItemOwner(owner);
+                    }
                     level.addFreshEntity(claus);
                     SantaState.setState(level, true);
                 }
@@ -170,34 +179,31 @@ public class Santa {
                 }
             }
         } else firedNightEnd = false;
-        if (time < Santa.NIGHT_START || time > Santa.NIGHT_END) return;
-        int size = map.size();
-        if (size == 0) return;
-        int step = (Santa.NIGHT_END - Santa.NIGHT_START) / (size + 1);
-        int t = time - Santa.NIGHT_START;
-        if (t <= 0 || t % step != 0) return;
-        int k = (t / step) - 1;
-        List<Map.Entry<BlockPos, String>> ordered = map.entrySet().stream()
-                .sorted(Comparator.comparingDouble(e -> e.getKey().distSqr(origin)))
-                .toList();
-        if (k < 0 || k >= ordered.size()) return;
-        Map.Entry<BlockPos, String> target = ordered.get(k);
-        BlockPos pos = target.getKey();
-        String address = target.getValue();
-        // A dock broken during the night stays in the list until morning: something else may stand there now
+        SantaRoute route = serverRoute(origin, map.keySet());
+        if (route == null || !route.isFlying(time)) return;
+        for (int k = 0; k < route.docks().size(); k++) {
+            if (route.dockTick(k) == time) deliver(level, route.docks().get(k), map.get(route.docks().get(k)));
+        }
+    }
+
+    private static @Nullable SantaRoute route = null;
+
+    private static @Nullable SantaRoute serverRoute(BlockPos origin, Collection<BlockPos> docks) {
+        if (docks.isEmpty()) return null;
+        List<BlockPos> ordered = SantaRoute.order(origin, docks);
+        if (route == null || !route.matches(origin, ordered)) route = SantaRoute.build(origin, ordered);
+        return route;
+    }
+
+    private static void deliver(ServerLevel level, BlockPos pos, @Nullable String address) {
+        if (address == null) return;
         if (!(level.getBlockEntity(pos) instanceof SantaDockBlockEntity blockEntity)) return;
         var container = SantaContainer.get(level);
         int max = SantaConfig.MAX_PACKAGES_PER_DELIVERY.get();
-        // Deliver: Santa's packages for this address go into the dock
         movePackages(container, blockEntity, max, stack -> PackageItem.getAddress(stack).equals(address));
-        // Collect: everything addressed elsewhere goes back to Santa
         movePackages(blockEntity, container, max, stack -> !PackageItem.getAddress(stack).equals(address));
     }
 
-    /**
-     * Moves up to {@code max} non-empty stacks matching {@code filter} from {@code from} into empty slots of {@code to}.
-     * A stack leaves {@code from} only once a free slot for it is found, so nothing is lost when {@code to} is full.
-     */
     private static void movePackages(Container from, Container to, int max, Predicate<ItemStack> filter) {
         int moved = 0;
         int freeSlot = 0;
@@ -224,16 +230,12 @@ public class Santa {
         }
         BlockPos origin = SantaBase.getPos(level);
         if(origin == null) return;
-        List<Map.Entry<BlockPos, String>> ordered = map.entrySet().stream()
-                .sorted(Comparator.comparingDouble(e -> e.getKey().distSqr(origin)))
-                .toList();
-        PacketDistributor.sendToPlayer((ServerPlayer) event.getEntity(), new SantaPositionUpdatePacket(origin, ordered.stream().map(Map.Entry::getKey).toList()));
+        PacketDistributor.sendToPlayer((ServerPlayer) event.getEntity(), new SantaPositionUpdatePacket(origin, SantaRoute.order(origin, map.keySet())));
     }
 
     public void loadLevel(LevelEvent.Load event) {
         if(event.getLevel().isClientSide()) return;
         if(event.getLevel() instanceof ServerLevel l && l.dimension() == ServerLevel.OVERWORLD) {
-            // Static, so they would otherwise carry over to the next world opened in the same game
             firedNightStart = false;
             firedNightEnd = false;
         }

@@ -116,11 +116,9 @@ public class RoboElfModel extends EntityModel<RoboElf> implements ArmedModel {
         hat_1.yRot = -0.2173231625f;
         hat_1.zRot = 0.0852087194f + Mth.sin(animTime*2)*0.05f;
 
-        //xRot is just 0
         hat_2.yRot = -0.261799f;
         hat_2.zRot = 0.08520871941f + Mth.cos(animTime*2)*0.05f;
 
-        //xRot is just 0
         hat_3.yRot = -0.3926991f;
         hat_3.zRot = 0.523599f;
 

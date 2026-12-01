@@ -5,6 +5,7 @@ import com.google.common.collect.HashBiMap;
 import com.mojang.serialization.Codec;
 import net.liukrast.santa.SantaConfig;
 import net.liukrast.santa.Santa;
+import net.liukrast.santa.world.level.levelgen.SantaBase;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -81,20 +82,33 @@ public class SantaDocks extends SavedData {
     }
 
     public static AddStatus addDock(ServerLevel level, String name, BlockPos pos) {
-        long time = level.getDayTime()%24000;
-        if(time >= Santa.NIGHT_START && time <= Santa.NIGHT_END) return AddStatus.NIGHT;
-        return get(level).addDock(name, pos);
+        if(isFlightTime(level)) return AddStatus.NIGHT;
+        AddStatus status = get(level).addDock(name, pos);
+        if(status.isSuccessful()) syncRoute(level);
+        return status;
     }
 
     public static void removeDock(ServerLevel level, BlockPos pos) {
-        long dayTime = level.getDayTime()%24000;
         var docks = get(level);
-        if(dayTime > Santa.NIGHT_START && dayTime < Santa.NIGHT_END) {
+        if(isFlightTime(level)) {
             if(!docks.queuedForRemoval.contains(pos)) {
                 docks.queuedForRemoval.add(pos);
                 docks.setDirty();
             }
-        } else docks.removeDock(pos);
+        } else {
+            docks.removeDock(pos);
+            syncRoute(level);
+        }
+    }
+
+    private static boolean isFlightTime(ServerLevel level) {
+        long time = level.getDayTime()%24000;
+        return time >= Santa.NIGHT_START - Santa.LEAVE_DURATION && time <= Santa.NIGHT_END + Santa.LEAVE_DURATION;
+    }
+
+    private static void syncRoute(ServerLevel level) {
+        BlockPos origin = SantaBase.getPos(level);
+        if(origin != null) SantaBase.sendUpdate(level, origin);
     }
 
     public static SantaDocks get(ServerLevel level) {

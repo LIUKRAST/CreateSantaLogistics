@@ -28,11 +28,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Shows the value boxes of the Frostburn Engine when looking at the parts that carry its settings.
- * Create's {@code ScrollValueRenderer.tick()} only handles blocks with their own block entity,
- * and those parts have none, so this runs from our own client tick instead of a mixin into that method.
- */
 public final class FrostburnEngineScrollValues {
     private FrostburnEngineScrollValues() {}
 

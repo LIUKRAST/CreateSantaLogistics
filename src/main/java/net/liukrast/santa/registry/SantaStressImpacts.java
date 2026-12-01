@@ -5,9 +5,6 @@ import net.minecraft.world.level.block.Block;
 
 import java.util.function.Consumer;
 
-/**
- * Will be replaced with a proper Deployer API
- * */
 @Deprecated(forRemoval = true)
 public class SantaStressImpacts {
     private SantaStressImpacts() {}

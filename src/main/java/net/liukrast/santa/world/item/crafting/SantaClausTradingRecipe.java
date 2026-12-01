@@ -13,9 +13,6 @@ import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import org.lwjgl.system.NonnullDefault;
 
-/**
- * @param food defines whether Santa Claus should get the eating animation on this trade or not
- * */
 @NonnullDefault
 public record SantaClausTradingRecipe(SizedIngredient input, int trustRequired, boolean food, ItemStack result) implements Recipe<SantaClausTradingRecipeInput> {
 

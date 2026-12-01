@@ -26,7 +26,8 @@ public class RoboElfCraftGoal extends Goal {
     @Override
     public boolean canUse() {
         if(mob.isCharging()) return false;
-        return !mob.getQueue().isEmpty();
+        var next = mob.getQueue().peek();
+        return next != null && mob.getCharge() >= next.getSecond().energy();
     }
 
     @Override

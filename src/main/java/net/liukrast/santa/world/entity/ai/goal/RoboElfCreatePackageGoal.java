@@ -27,6 +27,7 @@ public class RoboElfCreatePackageGoal extends Goal {
     @Override
     public boolean canUse() {
         if(mob.isCharging()) return false;
+        if(mob.getCharge() < RoboElf.PACKAGE_ENERGY) return false;
         ItemStack hand = mob.getItemInHand(InteractionHand.MAIN_HAND);
         if(hand.isEmpty()) return false;
         if(hand.getItem() instanceof PresentItem) return false;
@@ -50,7 +51,7 @@ public class RoboElfCreatePackageGoal extends Goal {
             PackageItem.addAddress(packed, PackageItem.getAddress(stack));
             this.mob.spawnAtLocation(packed);
             mob.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
-            mob.extractCharge(20);
+            mob.extractCharge(RoboElf.PACKAGE_ENERGY);
             this.mob.stress(5);
         }
     }

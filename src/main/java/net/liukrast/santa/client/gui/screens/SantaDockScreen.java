@@ -50,9 +50,5 @@ public class SantaDockScreen extends AbstractSimiContainerScreen<SantaDockMenu> 
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         graphics.drawCenteredString(font, title, leftPos+imageWidth/2, topPos + 4, 0x3D3C48);
         graphics.blit(TEXTURE, leftPos, topPos, 0, 0, 200, 185);
-        /*GuiGameElement.of(SantaBlocks.SANTA_DOCK.toStack())
-                .scale(4)
-                .at(0, 0, -200)
-                .render(graphics, leftPos + imageWidth, topPos+imageHeight-48);*/
     }
 }

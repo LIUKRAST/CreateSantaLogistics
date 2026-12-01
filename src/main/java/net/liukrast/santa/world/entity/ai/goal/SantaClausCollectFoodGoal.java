@@ -5,6 +5,7 @@ import net.liukrast.santa.registry.SantaRecipeTypes;
 import net.liukrast.santa.world.entity.SantaClaus;
 import net.liukrast.santa.world.item.crafting.SantaClausTradingRecipeInput;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -86,22 +87,20 @@ public class SantaClausCollectFoodGoal extends Goal {
             var input = new SantaClausTradingRecipeInput(item.getItem(), trust);
             var recipe = santa.level().getRecipeManager().getRecipeFor(SantaRecipeTypes.SANTA_CLAUS_TRADING.get(), input, santa.level());
             if(recipe.isPresent()) {
+                var value = recipe.get().value();
                 var t = item.getOwner().getData(SantaAttachmentTypes.SANTA_TRADE_PROGRESS);
-                int count;
-                if(t.isPresent()) {
-                    int remaining = recipe.get().value().input().count() - t.get().progress();
-                    count = Math.min(item.getItem().getCount(), remaining);
-                } else {
-                    count = Math.min(item.getItem().getCount(), recipe.get().value().input().count());
-                }
-
+                int remaining = value.input().count();
+                if(t.isPresent() && ItemStack.isSameItemSameComponents(t.get().recipe().result(), value.result()))
+                    remaining = Math.max(1, remaining - t.get().progress());
+                int count = Math.min(item.getItem().getCount(), remaining);
 
                 santa.setAnimationState(SantaClaus.State.CURIOUS);
                 santa.setItemInHand(InteractionHand.MAIN_HAND, item.getItem().copyWithCount(count));
                 santa.setLastItemOwner(item.getOwner().getUUID());
 
-                item.setItem(item.getItem().copyWithCount(item.getItem().getCount() - count));
-                item.discard();
+                ItemStack rest = item.getItem().copyWithCount(item.getItem().getCount() - count);
+                if(rest.isEmpty()) item.discard();
+                else item.setItem(rest);
                 return;
             }
             santa.setAnimationState(SantaClaus.State.ANGRY);

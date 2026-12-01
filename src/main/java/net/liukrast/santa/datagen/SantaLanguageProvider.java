@@ -90,6 +90,7 @@ public class SantaLanguageProvider extends LanguageProvider {
         addPrefixed("gui.santa_dock.status.error.out_of_bound", "Max docks per world reached");
         addPrefixed("gui.santa_dock.status.error.wrong_dimension", "Dock outside of the overworld");
         addPrefixed("gui.santa_dock.status.connected.info_header", "Santa will pass by this dock tonight");
+        addPrefixed("gui.santa_dock.status.connected.pass_time", "Passing at %s");
 
         addPrefixed("gui.schedule_clock.info_header", "Schedule Clock Information:");
         addPrefixed("gui.schedule_clock.current_time", "Right now it's %s");

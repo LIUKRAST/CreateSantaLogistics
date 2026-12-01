@@ -1,4 +1,4 @@
-// 1.21.1	2025-12-29T17:20:14.666517	Recipes
+// 1.21.1	2026-12-01T17:33:12.233116654	Recipes
 58dc228c2185ca3e3e051ce138b4b9a947abf553 data/santa_logistics/advancement/recipes/building_blocks/cryolite_block.json
 0295a5a37ea78c6aa55383557ad56f2b24988e2d data/santa_logistics/advancement/recipes/frostburn_core.json
 520e94ebaecdb88b6ed4cdcfa5259c7526f9b7e3 data/santa_logistics/advancement/recipes/redstone/elf_charge_station.json
@@ -16,7 +16,7 @@ da58e2d8c3801383e301242b2ef36507dc763601 data/santa_logistics/advancement/recipe
 a944d12b1129366e72c7aeb60517bc505b47ddc4 data/santa_logistics/recipe/robo_elf/budding_cryolite.json
 8871f613570d0b6d18203fe87985b1a3e8ae3a34 data/santa_logistics/recipe/robo_elf/candy_cane.json
 51b5119f97a2e487afdc0ac5af9b8c7e64e4528c data/santa_logistics/recipe/robo_elf/chocolate_bucket.json
-927dfe09699e60ca37df07b792758448752686fc data/santa_logistics/recipe/robo_elf/christmas_tree.json
+d9a2ff48c9ce2ef4c022f966cc7ae10ca0860fbf data/santa_logistics/recipe/robo_elf/christmas_tree.json
 73dde8458cea7d3c457aad017e82c2ebd2d6d02c data/santa_logistics/recipe/robo_elf/cookie.json
 06abb56af5c48ea2c637aebae8489e84cae10087 data/santa_logistics/recipe/robo_elf/snow_block.json
 948a19de3a70c3cc5fdc4cb3edda61a3d38d56ae data/santa_logistics/recipe/santa_dock.json

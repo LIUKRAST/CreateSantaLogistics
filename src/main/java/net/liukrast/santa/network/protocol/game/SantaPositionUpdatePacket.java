@@ -1,8 +1,7 @@
 package net.liukrast.santa.network.protocol.game;
 
-import net.liukrast.santa.Node;
 import net.liukrast.santa.Santa;
-import net.liukrast.santa.client.renderer.entity.SleighRenderer;
+import net.liukrast.santa.world.level.route.SantaRoute;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -10,7 +9,6 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public record SantaPositionUpdatePacket(BlockPos origin, List<BlockPos> docks) implements CustomPacketPayload {
@@ -34,24 +32,6 @@ public record SantaPositionUpdatePacket(BlockPos origin, List<BlockPos> docks) i
     }
 
     public void handle(IPayloadContext ignored) {
-        SleighRenderer.ORIGIN = this.origin;
-        SleighRenderer.DOCKS = new ArrayList<>();
-        SleighRenderer.DOCKS.add(new Node(
-                origin.getX() + 0.5f + Santa.EXIT_LENGTH, origin.getZ() + 0.5f, 10, 0
-        ));
-        for(int i = 0; i < docks.size(); i++) {
-            BlockPos curr = docks.get(i);
-            int end = docks.size()-1;
-            BlockPos next = i == end ? origin : docks.get(i+1);
-            float medX = (curr.getX()+next.getX())/2f - curr.getX();
-            float medZ = (curr.getZ()+next.getZ())/2f - curr.getZ();
-            SleighRenderer.DOCKS.add(new Node(
-                    curr.getX() + 0.5f, curr.getZ() + 0.5f,
-                    -medX, medZ
-            ));
-        }
-        SleighRenderer.DOCKS.add(new Node(
-                origin.getX() + 0.5f-Santa.EXIT_LENGTH, origin.getZ()+0.5f, 10, 0
-        ));
+        SantaRoute.setSynced(docks.isEmpty() ? null : SantaRoute.build(origin, docks));
     }
 }

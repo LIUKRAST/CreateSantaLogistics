@@ -79,6 +79,15 @@ public class CogDrivenCourierModel extends Model {
         body.xRot = pitch;
     }
 
+    public void translateToBody(PoseStack poseStack) {
+        body.translateAndRotate(poseStack);
+    }
+
+    public void translateToBag(PoseStack poseStack) {
+        body.translateAndRotate(poseStack);
+        bag.translateAndRotate(poseStack);
+    }
+
     @Override
     public void renderToBuffer(PoseStack poseStack, VertexConsumer buffer, int packedLight, int packedOverlay, int color) {
         body.render(poseStack, buffer, packedLight, packedOverlay, color);

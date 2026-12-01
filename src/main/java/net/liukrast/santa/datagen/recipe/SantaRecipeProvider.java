@@ -54,7 +54,7 @@ public class SantaRecipeProvider extends RecipeProvider implements IConditionBui
         RoboElfTradingRecipeBuilder.trade(SizedIngredient.of(Items.SNOWBALL, 4), 10, 10, 10, Items.SNOW_BLOCK.getDefaultInstance())
                 .unlockedBy("has_snowball", has(Items.SNOWBALL))
                 .save(recipeOutput, Santa.CONSTANTS.id("robo_elf/snow_block"));
-        RoboElfTradingRecipeBuilder.trade(SizedIngredient.of(Items.SPRUCE_LOG, 4), 100, 40, 40, SantaBlocks.CHRISTMAS_TREE.toStack())
+        RoboElfTradingRecipeBuilder.trade(SizedIngredient.of(Items.SPRUCE_LOG, 4), 40, 40, 40, SantaBlocks.CHRISTMAS_TREE.toStack())
                 .unlockedBy("has_spruce_log", has(Items.SPRUCE_LOG))
                 .save(recipeOutput, Santa.CONSTANTS.id("robo_elf/christmas_tree"));
 

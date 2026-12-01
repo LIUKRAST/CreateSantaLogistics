@@ -27,8 +27,4 @@ public record SantaTradeProgress(int progress, SantaClausTradingRecipe recipe) {
     );
 
     public static final StreamCodec<RegistryFriendlyByteBuf, Optional<SantaTradeProgress>> OPTIONAL_STREAM_CODEC = STREAM_CODEC.apply(ByteBufCodecs::optional);
-
-    public SantaTradeProgress increment() {
-        return new SantaTradeProgress(progress+1, recipe);
-    }
 }

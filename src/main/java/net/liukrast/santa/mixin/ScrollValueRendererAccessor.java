@@ -8,10 +8,6 @@ import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
 
-/**
- * Only an invoker: other mods (Create: Train Parts) overwrite {@code ScrollValueRenderer.tick()},
- * and an injection into an overwritten method fails to apply. See {@link net.liukrast.santa.client.FrostburnEngineScrollValues}.
- */
 @Mixin(ScrollValueRenderer.class)
 public interface ScrollValueRendererAccessor {
     @Invoker("addBox")

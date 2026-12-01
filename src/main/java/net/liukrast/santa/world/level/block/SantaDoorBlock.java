@@ -79,14 +79,12 @@ public class SantaDoorBlock extends AbstractFacingMultipartBlock implements Enti
         if(state.getValue(LOCKED) && canUnlock(stack)) {
             state = state.cycle(LOCKED).setValue(OPEN, true);
             stack.consume(1, player);
-            //TODO: Playsound!!
         } else {
             if(state.getValue(LOCKED) && !player.getAbilities().instabuild) return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
             state = state.cycle(OPEN);
             level.gameEvent(player, state.getValue(OPEN) ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         }
         level.setBlock(pos, state, 10);
-        // Playsound?
         return ItemInteractionResult.SUCCESS;
     }
 
@@ -124,7 +122,6 @@ public class SantaDoorBlock extends AbstractFacingMultipartBlock implements Enti
         forEachElement(pos, state, pos1 -> flag.set(flag.get() | level.hasNeighborSignal(pos1)));
         if(this == neighborBlock || flag.get() == state.getValue(POWERED)) return;
         if(flag.get() != state.getValue(OPEN)) {
-            // Play sound??
             level.gameEvent(null, flag.get() ? GameEvent.BLOCK_OPEN : GameEvent.BLOCK_CLOSE, pos);
         }
         level.setBlock(pos, state.setValue(POWERED, flag.get()).setValue(OPEN, flag.get()), 2);

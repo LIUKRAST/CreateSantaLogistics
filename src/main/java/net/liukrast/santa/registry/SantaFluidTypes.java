@@ -57,11 +57,6 @@ public class SantaFluidTypes {
             return NO_TINT;
         }
 
-        /*
-         * Removing alpha from tint prevents optifine from forcibly applying biome
-         * colors to modded fluids (this workaround only works for fluids in the solid
-         * render layer)
-         */
         @Override
         public int getTintColor(FluidState state, BlockAndTintGetter world, BlockPos pos) {
             return 0x00ffffff;

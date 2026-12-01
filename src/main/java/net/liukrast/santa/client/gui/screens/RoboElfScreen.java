@@ -4,6 +4,9 @@ import com.simibubi.create.foundation.gui.AllIcons;
 import com.simibubi.create.foundation.gui.menu.AbstractSimiContainerScreen;
 import com.simibubi.create.foundation.gui.widget.IconButton;
 import net.liukrast.santa.Santa;
+import net.liukrast.santa.SantaConfig;
+import net.liukrast.santa.world.entity.attachment.TradeFatigue;
+import net.minecraft.ChatFormatting;
 import net.liukrast.santa.network.protocol.game.RoboElfCraftPacket;
 import net.liukrast.santa.registry.SantaAttachmentTypes;
 import net.liukrast.santa.world.entity.RoboElf;
@@ -18,6 +21,9 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.common.crafting.SizedIngredient;
 import net.neoforged.neoforge.network.PacketDistributor;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class RoboElfScreen extends AbstractSimiContainerScreen<RoboElfMenu> {
     private static final ResourceLocation TEXTURE = Santa.CONSTANTS.id("textures/gui/robo_elf.png");
@@ -133,6 +139,7 @@ public class RoboElfScreen extends AbstractSimiContainerScreen<RoboElfMenu> {
             if(i+scroll >= menu.getNumRecipes()) continue;
 
             RoboElfTradingRecipe info = menu.getRecipes().get(i+scroll).value();
+            ResourceLocation id = menu.getRecipes().get(i+scroll).id();
             var ing = info.getInputs();
 
             for(int k = 0; k < ing.length; k++) {
@@ -140,11 +147,22 @@ public class RoboElfScreen extends AbstractSimiContainerScreen<RoboElfMenu> {
                 renderItem(guiGraphics, c.getItems()[0], guiLeft + 25 + k*20, guiTop + 45 + 24*i, mouseX, mouseY);
             }
 
+            assert minecraft != null && minecraft.player != null;
+            int done = TradeFatigue.tradesToday(minecraft.player, id);
+            int gain = TradeFatigue.gain(info.trustGain(), done);
+            int full = SantaConfig.ELF_FULL_TRUST_TRADES.getAsInt();
+            List<Component> trustTooltip = new ArrayList<>();
+            trustTooltip.add(TRUST_GAIN);
+            if(gain < info.trustGain())
+                trustTooltip.add(Component.translatable("container.santa_logistics.robo_elf.trust_gain.reduced", info.trustGain(), done).withStyle(ChatFormatting.RED));
+            else if(info.trustGain() > 0)
+                trustTooltip.add(Component.translatable("container.santa_logistics.robo_elf.trust_gain.full_left", full - done).withStyle(ChatFormatting.GREEN));
+            trustTooltip.add(Component.translatable("container.santa_logistics.robo_elf.trust_gain.rule", full).withStyle(ChatFormatting.GRAY));
             renderTextWithTooltip(
                     guiGraphics,
-                    "+" + info.trustGain() + "☺",
+                    "+" + gain + "☺",
                     guiLeft + 85, guiTop + 51 + 24*i,
-                    0x603d39, TRUST_GAIN,
+                    gain < info.trustGain() ? 0xa03030 : 0x603d39, trustTooltip,
                     mouseX, mouseY
             );
 
@@ -225,10 +243,14 @@ public class RoboElfScreen extends AbstractSimiContainerScreen<RoboElfMenu> {
     }
 
     private void renderTextWithTooltip(GuiGraphics guiGraphics, String text, int x, int y, int color, Component tooltip, int mouseX, int mouseY) {
+        renderTextWithTooltip(guiGraphics, text, x, y, color, List.of(tooltip), mouseX, mouseY);
+    }
+
+    private void renderTextWithTooltip(GuiGraphics guiGraphics, String text, int x, int y, int color, List<Component> tooltip, int mouseX, int mouseY) {
         int w = font.width(text);
         guiGraphics.drawString(font, text, x, y, color, false);
         if(inBox(mouseX, mouseY, x, y, w, font.lineHeight))
-            guiGraphics.renderTooltip(font, tooltip, mouseX, mouseY);
+            guiGraphics.renderTooltip(font, tooltip.stream().flatMap(line -> font.split(line, 200).stream()).toList(), mouseX, mouseY);
     }
 
     private void renderItem(GuiGraphics graphics, ItemStack stack, int x, int y, int mouseX, int mouseY) {

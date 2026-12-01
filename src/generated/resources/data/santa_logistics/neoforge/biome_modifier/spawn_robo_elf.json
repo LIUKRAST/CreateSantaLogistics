@@ -1,6 +1,6 @@
 {
   "type": "neoforge:add_spawns",
-  "biomes": "#c:is_snowy",
+  "biomes": "#santa_logistics:spawns_robo_elf",
   "spawners": {
     "type": "santa_logistics:robo_elf",
     "maxCount": 4,

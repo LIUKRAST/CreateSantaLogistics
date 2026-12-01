@@ -52,5 +52,9 @@ public class SantaConfig {
             .comment("Defines at what percentage an elf becomes overstressed")
             .defineInRange("elfOverstressPercentage", 70, 0, 100);
 
+    public static final ModConfigSpec.IntValue ELF_FULL_TRUST_TRADES = BUILDER
+            .comment("Defines how many times per day a player can do the same robo elf trade at full trust gain. After that, every further trade halves the gain until the next day")
+            .defineInRange("elfFullTrustTrades", 4, 0, Integer.MAX_VALUE);
+
     public static final ModConfigSpec SPEC = BUILDER.build();
 }

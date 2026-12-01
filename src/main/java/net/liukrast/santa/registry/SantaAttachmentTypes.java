@@ -3,6 +3,7 @@ package net.liukrast.santa.registry;
 import com.mojang.serialization.Codec;
 import net.liukrast.santa.Santa;
 import net.liukrast.santa.world.entity.attachment.SantaTradeProgress;
+import net.liukrast.santa.world.entity.attachment.TradeFatigue;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.player.Player;
@@ -29,6 +30,13 @@ public class SantaAttachmentTypes {
             "santa_trade_progress", () -> AttachmentType.<Optional<SantaTradeProgress>>builder(Optional::empty)
                     .serialize(SantaTradeProgress.OPTIONAL_CODEC)
                     .sync(SantaTradeProgress.OPTIONAL_STREAM_CODEC)
+                    .build()
+    );
+
+    public static final Supplier<AttachmentType<TradeFatigue>> TRADE_FATIGUE = REGISTER.register(
+            "trade_fatigue", () -> AttachmentType.builder(() -> TradeFatigue.EMPTY)
+                    .serialize(TradeFatigue.CODEC)
+                    .sync(TradeFatigue.STREAM_CODEC)
                     .build()
     );
 

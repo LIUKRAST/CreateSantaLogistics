@@ -90,6 +90,7 @@ public class RoboElfScene {
         SantaPonderPlugin.displayText(builder, pos, 80, true);
         SantaPonderPlugin.displayText(builder, pos, 60, false);
         SantaPonderPlugin.displayText(builder, pos, 100, true);
+        SantaPonderPlugin.displayText(builder, pos, 120, false);
         SantaPonderPlugin.displayText(builder, pos, 100, false);
         SantaPonderPlugin.displayText(builder, pos, 100, true);
         SantaPonderPlugin.displayText(builder, pos, 100, false);

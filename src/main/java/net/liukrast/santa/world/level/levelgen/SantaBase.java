@@ -19,8 +19,13 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.tags.BlockTags;
+import net.minecraft.tags.FluidTags;
+import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.level.levelgen.synth.SimplexNoise;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.block.Block;
@@ -52,10 +57,17 @@ public class SantaBase extends SavedData {
     private static final int CHANNEL_LENGTH = 112;
     private static final int CHANNEL_HALF_WIDTH = 3;
     private static final int CHANNEL_MAX_DEPTH = 40;
+    private static final int CHANNEL_MAX_WIDTH = 32;
+    private static final int CHANNEL_PORTAL = 12;
+    private static final double CHANNEL_PORTAL_SLOPE = 1.1;
+    private static final int FLOW_MARGIN = 10;
+    private static final int FLOW_SPREAD = 8;
+    private static final double CHANNEL_BANK_SLOPE = 0.8;
+    private static final double CHANNEL_BANK_CURVE = 0.04;
     private static final int SILENT = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final StructureProcessor RELOCATE_BLOCK_ENTITIES = new StructureProcessor() {
         @Override
-        public StructureTemplate.StructureBlockInfo processBlock(LevelReader level, BlockPos offset, BlockPos pos, StructureTemplate.StructureBlockInfo blockInfo, StructureTemplate.StructureBlockInfo relativeBlockInfo, StructurePlaceSettings settings) {
+        public StructureTemplate.StructureBlockInfo process(LevelReader level, BlockPos offset, BlockPos pos, StructureTemplate.StructureBlockInfo blockInfo, StructureTemplate.StructureBlockInfo relativeBlockInfo, StructurePlaceSettings settings, @Nullable StructureTemplate t) {
             CompoundTag nbt = relativeBlockInfo.nbt();
             if(nbt == null) return relativeBlockInfo;
             CompoundTag clean = nbt.copy();
@@ -158,10 +170,12 @@ public class SantaBase extends SavedData {
                 .addProcessor(RELOCATE_BLOCK_ENTITIES);
         template.placeInWorld(level, corner, corner, settings, StructureBlockEntity.createRandom(0), SILENT);
         Set<BlockPos> changed = new HashSet<>(structure);
-        changed.addAll(digChannel(level, origin, 1, corner.getX() + template.getSize().getX() - origin.getX()));
-        changed.addAll(digChannel(level, origin, -1, origin.getX() - corner.getX() + 1));
-        removeUnsupported(level, changed, structure);
-        AABB area = new AABB(corner.getX() - CHANNEL_LENGTH, level.getMinBuildHeight(), corner.getZ(), corner.getX() + template.getSize().getX() + CHANNEL_LENGTH, level.getMaxBuildHeight(), corner.getZ() + template.getSize().getZ());
+        changed.addAll(digChannel(level, origin, 1, corner.getX() + template.getSize().getX() - origin.getX(), structure));
+        changed.addAll(digChannel(level, origin, -1, origin.getX() - corner.getX() + 1, structure));
+        changed.addAll(removeUnsupported(level, changed, structure));
+        sealFluids(level, changed, structure);
+        sealReachingSources(level, changed, structure);
+        AABB area = new AABB(corner.getX() - CHANNEL_LENGTH, level.getMinBuildHeight(), Math.min(corner.getZ(), origin.getZ() - CHANNEL_MAX_WIDTH), corner.getX() + template.getSize().getX() + CHANNEL_LENGTH, level.getMaxBuildHeight(), Math.max(corner.getZ() + template.getSize().getZ(), origin.getZ() + CHANNEL_MAX_WIDTH + 1));
         level.getEntitiesOfClass(ItemEntity.class, area).forEach(Entity::discard);
     }
 
@@ -175,27 +189,68 @@ public class SantaBase extends SavedData {
         return positions;
     }
 
-    private static List<BlockPos> digChannel(ServerLevel level, BlockPos origin, int direction, int start) {
+    private static List<BlockPos> digChannel(ServerLevel level, BlockPos origin, int direction, int start, Set<BlockPos> structure) {
         List<BlockPos> dug = new ArrayList<>();
-        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
-        for(int distance = start; distance < start + CHANNEL_LENGTH; distance++) {
-            int floor = origin.getY() + Mth.floor(SantaRoute.minimumAltitude(distance - 1));
+        SimplexNoise noise = new SimplexNoise(RandomSource.create(level.getSeed() ^ origin.asLong()));
+        for(int distance = start - CHANNEL_PORTAL; distance < start + CHANNEL_LENGTH; distance++) {
+            double floor = origin.getY() + SantaRoute.minimumAltitude(Math.max(distance, start) - 1) + Math.max(0, start - distance) * CHANNEL_PORTAL_SLOPE;
+            double fade = Mth.clamp((distance - start) / 6.0, 0, 1);
             int x = origin.getX() + direction * distance;
-            for(int z = origin.getZ() - CHANNEL_HALF_WIDTH; z <= origin.getZ() + CHANNEL_HALF_WIDTH; z++) {
-                int surface = level.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z)).getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
-                if(surface - floor > CHANNEL_MAX_DEPTH) continue;
-                for(int y = surface; y >= floor; y--) {
-                    pos.set(x, y, z);
-                    if(level.getBlockState(pos).isAir()) continue;
-                    level.setBlock(pos, Blocks.AIR.defaultBlockState(), SILENT);
-                    dug.add(pos.immutable());
+            for(int side : new int[]{-1, 1}) {
+                for(int offset = side < 0 ? 1 : 0; offset <= CHANNEL_MAX_WIDTH; offset++) {
+                    int z = origin.getZ() + side * offset;
+                    double lateral = Math.max(0, offset + noise.getValue(x * 0.09, z * 0.09) * 1.5 - CHANNEL_HALF_WIDTH);
+                    double bank = (lateral * CHANNEL_BANK_SLOPE + lateral * lateral * CHANNEL_BANK_CURVE) / Mth.lerp(fade, 0.7, 1);
+                    int bottom = Mth.floor(floor + bank);
+                    if(!carveColumn(level, x, z, bottom, lateral == 0, structure, dug) && lateral > 0) break;
                 }
             }
         }
         return dug;
     }
 
-    private static void removeUnsupported(ServerLevel level, Set<BlockPos> changed, Set<BlockPos> structure) {
+    private static boolean carveColumn(ServerLevel level, int x, int z, int bottom, boolean core, Set<BlockPos> structure, List<BlockPos> dug) {
+        ChunkAccess chunk = level.getChunk(SectionPos.blockToSectionCoord(x), SectionPos.blockToSectionCoord(z));
+        int surface = chunk.getHeight(Heightmap.Types.WORLD_SURFACE, x, z);
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos(x, surface, z);
+        while(pos.getY() > level.getMinBuildHeight() && !isNaturalGround(chunk.getBlockState(pos))) pos.move(Direction.DOWN);
+        int ground = pos.getY();
+        if(bottom > ground && !core) return false;
+        if(ground - bottom > CHANNEL_MAX_DEPTH) return false;
+        BlockState top = chunk.getBlockState(pos);
+        BlockState filler = chunk.getBlockState(pos.below());
+        BlockState cover = chunk.getBlockState(pos.above());
+        if(!top.is(BlockTags.DIRT) && !top.is(Blocks.SAND) && !top.is(Blocks.GRAVEL) && !top.is(Blocks.SNOW_BLOCK)) top = null;
+        if(top == null || !filler.is(BlockTags.DIRT) && !filler.is(Blocks.SAND) && !filler.is(Blocks.GRAVEL)) filler = null;
+        if(!cover.is(Blocks.SNOW)) cover = null;
+        for(int y = surface; y >= bottom; y--) {
+            pos.set(x, y, z);
+            if(structure.contains(pos) || level.getBlockState(pos).isAir()) continue;
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), SILENT);
+            dug.add(pos.immutable());
+        }
+        if(bottom > ground) return true;
+        pos.set(x, bottom - 1, z);
+        if(top != null && !structure.contains(pos) && isNaturalGround(level.getBlockState(pos))) {
+            level.setBlock(pos, top, SILENT);
+            for(int depth = 1; depth <= 3 && filler != null; depth++) {
+                pos.set(x, bottom - 1 - depth, z);
+                if(structure.contains(pos) || !isNaturalGround(level.getBlockState(pos))) break;
+                level.setBlock(pos, filler, SILENT);
+            }
+            pos.set(x, bottom, z);
+            if(cover != null && cover.canSurvive(level, pos)) level.setBlock(pos, cover, SILENT);
+        }
+        return true;
+    }
+
+    private static boolean isNaturalGround(BlockState state) {
+        return state.is(BlockTags.BASE_STONE_OVERWORLD) || state.is(BlockTags.DIRT) || state.is(Tags.Blocks.ORES)
+                || state.is(Blocks.GRAVEL) || state.is(Blocks.SAND) || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.CLAY);
+    }
+
+    private static Set<BlockPos> removeUnsupported(ServerLevel level, Set<BlockPos> changed, Set<BlockPos> structure) {
+        Set<BlockPos> removed = new HashSet<>();
         Deque<BlockPos> pending = new ArrayDeque<>();
         for(BlockPos pos : changed) {
             for(Direction direction : Direction.values()) {
@@ -212,11 +267,108 @@ public class SantaBase extends SavedData {
             boolean falling = state.getBlock() instanceof FallingBlock && FallingBlock.isFree(level.getBlockState(pos.below()));
             if(!falling && state.canSurvive(level, pos)) continue;
             level.setBlock(pos, Blocks.AIR.defaultBlockState(), SILENT);
+            removed.add(pos);
             for(Direction direction : Direction.values()) {
                 BlockPos next = pos.relative(direction);
                 if(!structure.contains(next)) pending.add(next);
             }
         }
+        return removed;
+    }
+
+    private static void sealFluids(ServerLevel level, Set<BlockPos> changed, Set<BlockPos> structure) {
+        Set<BlockPos> visited = new HashSet<>();
+        for(BlockPos pos : changed) {
+            BlockState open = level.getBlockState(pos);
+            if(!open.getFluidState().isEmpty() || !open.isAir() && !open.canBeReplaced(Fluids.WATER)) continue;
+            for(Direction direction : Direction.values()) {
+                BlockPos next = pos.relative(direction);
+                if(structure.contains(next) || !visited.add(next)) continue;
+                BlockState state = level.getBlockState(next);
+                if(state.getFluidState().isEmpty()) continue;
+                if(state.hasProperty(BlockStateProperties.WATERLOGGED)) {
+                    level.setBlock(next, state.setValue(BlockStateProperties.WATERLOGGED, false), SILENT);
+                    continue;
+                }
+                level.setBlock(next, sealFor(level, next, state), SILENT);
+            }
+        }
+    }
+
+    private static void sealReachingSources(ServerLevel level, Set<BlockPos> changed, Set<BlockPos> structure) {
+        Set<BlockPos> open = new HashSet<>();
+        int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+        for(BlockPos pos : changed) {
+            if(!level.getBlockState(pos).isAir()) continue;
+            open.add(pos);
+            minX = Math.min(minX, pos.getX()); minY = Math.min(minY, pos.getY()); minZ = Math.min(minZ, pos.getZ());
+            maxX = Math.max(maxX, pos.getX()); maxY = Math.max(maxY, pos.getY()); maxZ = Math.max(maxZ, pos.getZ());
+        }
+        if(open.isEmpty()) return;
+        List<BlockPos> sources = new ArrayList<>();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for(int x = minX - FLOW_MARGIN; x <= maxX + FLOW_MARGIN; x++)
+            for(int z = minZ - FLOW_MARGIN; z <= maxZ + FLOW_MARGIN; z++)
+                for(int y = minY; y <= maxY + FLOW_MARGIN; y++) {
+                    cursor.set(x, y, z);
+                    if(structure.contains(cursor)) continue;
+                    if(level.getFluidState(cursor).isSource()) sources.add(cursor.immutable());
+                }
+        for(int round = 0; round < 4 && !sources.isEmpty(); round++) {
+            Set<BlockPos> reaching = new HashSet<>();
+            for(BlockPos source : sources)
+                if(canReach(level, source, open, structure)) reaching.add(source);
+            if(reaching.isEmpty()) return;
+            for(BlockPos source : reaching) level.setBlock(source, sealFor(level, source, level.getBlockState(source)), SILENT);
+            sources.removeAll(reaching);
+        }
+    }
+
+    private static boolean canReach(ServerLevel level, BlockPos source, Set<BlockPos> open, Set<BlockPos> structure) {
+        Map<BlockPos, Integer> best = new HashMap<>();
+        Deque<Map.Entry<BlockPos, Integer>> pending = new ArrayDeque<>();
+        pending.add(Map.entry(source, FLOW_SPREAD));
+        int steps = 0;
+        while(!pending.isEmpty() && steps++ < 4096) {
+            var entry = pending.poll();
+            BlockPos pos = entry.getKey();
+            int budget = entry.getValue();
+            if(best.getOrDefault(pos, -1) >= budget) continue;
+            best.put(pos, budget);
+            BlockPos below = pos.below();
+            if(open.contains(below)) return true;
+            if(!structure.contains(below) && canFlowInto(level, below)) {
+                pending.add(Map.entry(below, FLOW_SPREAD));
+                continue;
+            }
+            if(budget <= 1) continue;
+            for(Direction direction : Direction.Plane.HORIZONTAL) {
+                BlockPos next = pos.relative(direction);
+                if(open.contains(next)) return true;
+                if(!structure.contains(next) && canFlowInto(level, next)) pending.add(Map.entry(next, budget - 1));
+            }
+        }
+        return false;
+    }
+
+    private static boolean canFlowInto(ServerLevel level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if(!state.getFluidState().isEmpty()) return !state.getFluidState().isSource();
+        return state.isAir() || state.canBeReplaced(Fluids.WATER);
+    }
+
+    private static BlockState sealFor(ServerLevel level, BlockPos pos, BlockState fluid) {
+        if(fluid.getFluidState().is(FluidTags.WATER) && level.canSeeSky(pos) && level.getBiome(pos).value().coldEnoughToSnow(pos))
+            return Blocks.ICE.defaultBlockState();
+        Map<BlockState, Integer> around = new HashMap<>();
+        for(Direction direction : Direction.values()) {
+            BlockState state = level.getBlockState(pos.relative(direction));
+            if(isNaturalGround(state)) around.merge(state, 1, Integer::sum);
+        }
+        return around.entrySet().stream()
+                .max(Map.Entry.comparingByValue())
+                .map(Map.Entry::getKey)
+                .orElse(pos.getY() < 0 ? Blocks.DEEPSLATE.defaultBlockState() : Blocks.STONE.defaultBlockState());
     }
 
     private static BlockPos findOrigin(ServerLevel level, int x, int z, Vec3i size) {
@@ -264,7 +416,7 @@ public class SantaBase extends SavedData {
                 for (int dz = -r; dz <= r; dz += step) {
                     if (Math.abs(dx) != r && Math.abs(dz) != r) continue;
                     ChunkPos chunkPos = new ChunkPos(center.x + dx, center.z + dz);
-                    Holder<Biome> biome = level.getBiome(chunkPos.getMiddleBlockPosition(level.getSeaLevel()));
+                    Holder<Biome> biome = level.getBiome(chunkPos.getMiddleBlockPosition(level.getChunkSource().getGenerator().getSeaLevel()));
                     if (isWet(biome)) continue;
                     if (!areChunksNotGenerated(level, chunkPos)) continue;
                     if (backup == null) backup = chunkPos;
@@ -286,7 +438,9 @@ public class SantaBase extends SavedData {
         }
         int channelChunks = SectionPos.blockToSectionCoord(CHANNEL_LENGTH + 32);
         for (int x = -channelChunks; x <= channelChunks; x++) {
-            if (isGenerated(level, new ChunkPos(pos.x + x, pos.z + 1))) return false;
+            for (int z = -1; z <= 2; z++) {
+                if (isGenerated(level, new ChunkPos(pos.x + x, pos.z + z))) return false;
+            }
         }
         return true;
     }

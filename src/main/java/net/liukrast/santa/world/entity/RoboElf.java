@@ -17,7 +17,9 @@ import net.liukrast.santa.SantaLang;
 import net.liukrast.santa.registry.*;
 import net.liukrast.santa.world.entity.ai.goal.*;
 import net.liukrast.santa.world.inventory.RoboElfMenu;
+import net.liukrast.santa.world.entity.attachment.TradeFatigue;
 import net.liukrast.santa.world.item.PresentItem;
+import net.minecraft.resources.ResourceLocation;
 import net.liukrast.santa.world.item.crafting.RoboElfTradingRecipe;
 import net.liukrast.santa.world.level.block.ElfChargeStationBlock;
 import net.liukrast.santa.world.level.block.entity.ElfChargeStationBlockEntity;
@@ -488,11 +490,12 @@ public class RoboElf extends PathfinderMob implements DeployerGoggleInformation,
         var list = level().getRecipeManager().getAllRecipesFor(SantaRecipeTypes.ROBO_ELF_TRADING.get());
         if(craftIndex < 0 || craftIndex >= list.size()) return;
         RoboElfTradingRecipe info = list.get(craftIndex).value();
+        ResourceLocation id = list.get(craftIndex).id();
 
         for(int i = 0; i < amount; i++) {
             if(!extractFromPlayer(info.getInputs(), player)) continue;
             queue.offer(Pair.of(player.getUUID(), QueueEntry.create(info)));
-            SantaAttachmentTypes.trust(player, info.trustGain());
+            SantaAttachmentTypes.trust(player, TradeFatigue.record(player, id, info.trustGain()));
         }
         reloadQueueStats();
 

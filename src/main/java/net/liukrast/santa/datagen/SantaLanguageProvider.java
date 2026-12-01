@@ -45,6 +45,9 @@ public class SantaLanguageProvider extends LanguageProvider {
 
         /* CONTAINERS */
         addReplaced("container.%s.robo_elf.trust_gain", "How much trust you will gain");
+        addReplaced("container.%s.robo_elf.trust_gain.reduced", "Reduced from %s: you already made this trade %s times today");
+        addReplaced("container.%s.robo_elf.trust_gain.full_left", "Full trust for %s more trades today");
+        addReplaced("container.%s.robo_elf.trust_gain.rule", "Elves get bored of repeating themselves: each day only the first %s trades of a kind give full trust, then the gain halves every time. It resets every morning");
         addReplaced("container.%s.robo_elf.energy_usage", "How much energy the elf will consume");
         addReplaced("container.%s.robo_elf.process_time", "How many seconds it will take to craft this item");
         addReplaced("container.%s.robo_elf.trust_level", "Your current trust level");
@@ -163,6 +166,7 @@ public class SantaLanguageProvider extends LanguageProvider {
                 "Robo elves are very important to gain §6santa's trust§r...",
                 "...by interacting with a robo-elf, you can see a menu opens up.",
                 "You can exchange materials with a robo elf to unlock several special items, and gain trust...",
+                "...but elves get bored of repeating themselves: every day only the first trades of a kind give full trust, then the gain halves. Vary your trades!",
                 "...every item requested, will be queued, with a max of 18 items.",
                 "Once the robo-elf is done crafting, he will personally hold your item in his inventory, and try to find you in order to deliver it!",
                 "Don't mess with the robo-elf, as it will lower your trust"

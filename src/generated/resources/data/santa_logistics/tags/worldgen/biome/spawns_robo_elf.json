@@ -1,0 +1,12 @@
+{
+  "remove": [
+    "#c:is_ocean",
+    "#minecraft:is_ocean",
+    "#minecraft:is_deep_ocean"
+  ],
+  "values": [
+    "#c:is_snowy",
+    "#c:is_icy",
+    "minecraft:frozen_river"
+  ]
+}

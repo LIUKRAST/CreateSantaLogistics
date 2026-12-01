@@ -1,6 +1,5 @@
 package net.liukrast.santa;
 
-import net.minecraft.world.item.CreativeModeTab;
 import net.liukrast.deployer.lib.helper.Constants;
 import com.simibubi.create.content.kinetics.waterwheel.WaterWheelBlockEntity;
 import com.simibubi.create.content.logistics.box.PackageItem;
@@ -8,6 +7,7 @@ import net.liukrast.santa.datagen.*;
 import net.liukrast.santa.datagen.loot.SantaBlockLootSubProvider;
 import net.liukrast.santa.datagen.loot.SantaEntityLootSubProvider;
 import net.liukrast.santa.datagen.recipe.*;
+import net.liukrast.santa.datagen.tags.SantaBiomeTagsProvider;
 import net.liukrast.santa.datagen.tags.SantaBlockTagsProvider;
 import net.liukrast.santa.datagen.tags.SantaItemTagsProvider;
 import net.liukrast.santa.network.protocol.game.SantaPositionUpdatePacket;
@@ -276,6 +276,7 @@ public class Santa {
         var blockTagProvider = new SantaBlockTagsProvider(packOutput, lookupProvider, helper);
         generator.addProvider(event.includeServer(), blockTagProvider);
         generator.addProvider(event.includeServer(), new SantaItemTagsProvider(packOutput, lookupProvider, blockTagProvider.contentsGetter(), helper));
+        generator.addProvider(event.includeServer(), new SantaBiomeTagsProvider(packOutput, lookupProvider, helper));
         var dataPackProvider = new SantaDatapackBuiltinEntriesProvider(packOutput, lookupProvider);
         generator.addProvider(event.includeServer(), dataPackProvider);
         generator.addProvider(event.includeServer(), new LootTableProvider(packOutput, Collections.emptySet(),

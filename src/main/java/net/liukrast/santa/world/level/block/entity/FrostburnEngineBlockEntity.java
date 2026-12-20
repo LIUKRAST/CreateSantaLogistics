@@ -14,9 +14,13 @@ import net.liukrast.santa.world.level.block.entity.behaviour.OverclockScrollValu
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
@@ -36,6 +40,8 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
     @SuppressWarnings("NotNullFieldNotInitialized")
     public ScrollValueBehaviour overclock;
     private boolean creative = false;
+    private int loadGrace = 0;
+    private int meltdown = 0;
 
     private final IFluidHandler handler = new IFluidHandler() {
         @Override
@@ -62,8 +68,9 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
         public int fill(FluidStack resource, FluidAction action) {
             if (!resource.is(SantaFluidTypes.CRYOLITE.get())) return 0;
             if (temperature <= 0) return 0;
-            int accepted = Math.min(temperature, resource.getAmount());
-            if (action.execute()) temperature -= accepted;
+            double perMb = SantaConfig.FROSTBURN_COOLING_PER_MB.getAsDouble();
+            int accepted = (int) Math.min(resource.getAmount(), Math.ceil(temperature / perMb));
+            if (action.execute()) temperature = Math.max(0, temperature - (int) Math.round(accepted * perMb));
             return accepted;
         }
 
@@ -115,6 +122,7 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public void initialize() {
         super.initialize();
+        loadGrace = SantaConfig.FROSTBURN_LOAD_GRACE.getAsInt();
         if(!hasSource() || getGeneratedSpeed() > getTheoreticalSpeed())
             updateGeneratedRotation();
     }
@@ -130,8 +138,7 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     protected void read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket) {
         super.read(compound, registries, clientPacket);
-        if(clientPacket) temperature = (temperature+ compound.getInt("Temperature"))/2;
-        else temperature = compound.getInt("Temperature");
+        temperature = compound.getInt("Temperature");
         overclock.setValue(compound.getInt("Overclock"));
         creative = compound.getBoolean("Creative");
     }
@@ -139,20 +146,34 @@ public class FrostburnEngineBlockEntity extends GeneratingKineticBlockEntity {
     @Override
     public void tick() {
         super.tick();
+        assert level != null;
         int cfgMax = SantaConfig.FROSTBURN_EXPLODE.getAsInt();
-        if(!creative) {
+        if(loadGrace > 0) loadGrace--;
+        else if(!level.isClientSide && !creative && getSpeed() != 0) {
             pendingHeat += overclock.value * SantaConfig.FROSTBURN_TEMPERATURE_INCREASE.getAsDouble();
             int heat = (int) pendingHeat;
             pendingHeat -= heat;
             temperature = Mth.clamp(temperature + heat, 0, cfgMax);
         }
-        assert level != null;
-        if(temperature >= cfgMax && !level.isClientSide && !creative) explode();
+        if(!level.isClientSide && !creative) {
+            if(temperature >= cfgMax) {
+                if(meltdown >= SantaConfig.FROSTBURN_MELTDOWN_TICKS.getAsInt()) explode();
+                else if(meltdown++ % 10 == 0) warnMeltdown((ServerLevel) level);
+            } else meltdown = 0;
+        }
         if(level.getGameTime() % 10 == 0) sendData();
+    }
+
+    private void warnMeltdown(ServerLevel serverLevel) {
+        Vec3 pos = getBlockPos().getCenter();
+        serverLevel.playSound(null, getBlockPos(), SoundEvents.FIRE_EXTINGUISH, SoundSource.BLOCKS, 1.5f, 0.5f);
+        serverLevel.sendParticles(ParticleTypes.LARGE_SMOKE, pos.x, pos.y + 2, pos.z, 12, 1, 0.5, 1, 0.02);
     }
 
     public void explode() {
         temperature = 0;
+        meltdown = 0;
+        overclock.setValue(0);
         Vec3 pos = getBlockPos().getCenter();
         assert level != null;
         this.level.explode(null, new DamageSource(level.damageSources().damageTypes.getHolderOrThrow(DamageTypes.EXPLOSION), pos),

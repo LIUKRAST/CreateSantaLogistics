@@ -45,7 +45,7 @@ public class SantaClausCollectFoodGoal extends Goal {
 
     public boolean isValidItem(ItemEntity itemEntity) {
         var owner = itemEntity.getOwner();
-        return owner != null && owner.isAlive() && owner instanceof Player;
+        return owner instanceof Player && owner.isAlive() && !santa.isIgnoring(owner.getUUID());
     }
 
     public int getTrust(ItemEntity itemEntity) {
@@ -104,6 +104,7 @@ public class SantaClausCollectFoodGoal extends Goal {
                 return;
             }
             santa.setAnimationState(SantaClaus.State.ANGRY);
+            santa.ignore(item.getOwner().getUUID());
         }
     }
 }

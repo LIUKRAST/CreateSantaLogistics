@@ -23,13 +23,14 @@ public class SantaAttachmentTypes {
     public static final Supplier<AttachmentType<Integer>> TRUST = REGISTER.register(
             "trust", () -> AttachmentType.builder(() -> 0)
                     .serialize(Codec.intRange(-1_000_000_000, 1_000_000_000))
-                    .sync(ByteBufCodecs.INT).build()
+                    .sync(ByteBufCodecs.INT).copyOnDeath().build()
     );
 
     public static final Supplier<AttachmentType<Optional<SantaTradeProgress>>> SANTA_TRADE_PROGRESS = REGISTER.register(
             "santa_trade_progress", () -> AttachmentType.<Optional<SantaTradeProgress>>builder(Optional::empty)
                     .serialize(SantaTradeProgress.OPTIONAL_CODEC)
                     .sync(SantaTradeProgress.OPTIONAL_STREAM_CODEC)
+                    .copyOnDeath()
                     .build()
     );
 
@@ -37,6 +38,7 @@ public class SantaAttachmentTypes {
             "trade_fatigue", () -> AttachmentType.builder(() -> TradeFatigue.EMPTY)
                     .serialize(TradeFatigue.CODEC)
                     .sync(TradeFatigue.STREAM_CODEC)
+                    .copyOnDeath()
                     .build()
     );
 

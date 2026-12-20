@@ -26,6 +26,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.PathfinderMob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.ai.goal.Goal;
@@ -41,7 +42,9 @@ import org.lwjgl.system.NonnullDefault;
 
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.item.ItemStack;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
@@ -54,6 +57,12 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
     private static final EntityDataAccessor<Integer> STATE_ID = SynchedEntityData.defineId(SantaClaus.class, EntityDataSerializers.INT);
 
     private static final EntityDataAccessor<Optional<UUID>> LAST_OWNER_ID = SynchedEntityData.defineId(SantaClaus.class, EntityDataSerializers.OPTIONAL_UUID);
+
+    public static final int ANGER_IGNORE_TICKS = 600;
+    public static final int HELD_ITEM_TIMEOUT = 600;
+
+    private final Map<UUID, Long> ignoredUntil = new HashMap<>();
+    private int heldTicks = 0;
 
     public SantaClaus(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -133,6 +142,38 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
         entityData.set(LAST_OWNER_ID, Optional.ofNullable(uuid));
     }
 
+    public void ignore(UUID player) {
+        ignoredUntil.put(player, level().getGameTime() + ANGER_IGNORE_TICKS);
+    }
+
+    public boolean isIgnoring(UUID player) {
+        Long until = ignoredUntil.get(player);
+        if(until == null) return false;
+        if(until > level().getGameTime()) return true;
+        ignoredUntil.remove(player);
+        return false;
+    }
+
+    public void dropFor(ItemStack stack, @Nullable UUID owner) {
+        ItemEntity entity = spawnAtLocation(stack);
+        if(entity == null || owner == null) return;
+        entity.setTarget(owner);
+        entity.setUnlimitedLifetime();
+    }
+
+    private void tickHeldItem() {
+        State animation = getAnimationState();
+        if(getMainHandItem().isEmpty() || animation == State.EATING || animation == State.LOOTING) {
+            heldTicks = 0;
+            return;
+        }
+        if(++heldTicks < HELD_ITEM_TIMEOUT) return;
+        heldTicks = 0;
+        dropFor(getMainHandItem(), getLastItemOwner());
+        setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        setLastItemOwner(null);
+    }
+
     /* NBT */
     @Override
     public void addAdditionalSaveData(CompoundTag compound) {
@@ -208,6 +249,7 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
             for (var flag : Goal.Flag.values()) {
                 goalSelector.setControlFlag(flag, !shouldSleep);
             }
+            if(!isRemoved()) tickHeldItem();
         }
         super.tick();
     }
@@ -249,11 +291,15 @@ public class SantaClaus extends PathfinderMob implements DeployerGoggleInformati
 
     @Override
     public boolean isInvulnerableTo(DamageSource source) {
-        if(!(source.getEntity() instanceof Player player)) return true;
-        SantaAttachmentTypes.trust(player, -40);
-        if(level().isClientSide) return true;
-        ((ServerLevel)level()).sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.SNOW_BLOCK.getDefaultInstance()), getX(), getY(), getZ(), 40, 1, 0, 1, 0.4);
         return true;
+    }
+
+    @Override
+    public boolean hurt(DamageSource source, float amount) {
+        if(!(level() instanceof ServerLevel serverLevel) || !(source.getEntity() instanceof Player player)) return false;
+        SantaAttachmentTypes.trust(player, -40);
+        serverLevel.sendParticles(new ItemParticleOption(ParticleTypes.ITEM, Items.SNOW_BLOCK.getDefaultInstance()), getX(), getY(), getZ(), 40, 1, 0, 1, 0.4);
+        return false;
     }
 
     @Override

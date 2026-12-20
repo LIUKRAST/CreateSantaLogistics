@@ -98,7 +98,7 @@ public class SantaClausEatGoal extends Goal {
             if(progress >= value.input().count()) {
                 progress -= value.input().count();
                 if(santa.getMainHandItem().isEmpty()) santa.setItemInHand(InteractionHand.MAIN_HAND, value.result().copy());
-                else santa.spawnAtLocation(value.result().copy());
+                else santa.dropFor(value.result().copy(), owner);
             }
             player.setData(SantaAttachmentTypes.SANTA_TRADE_PROGRESS, progress > 0 ? Optional.of(new SantaTradeProgress(progress, value)) : Optional.empty());
             canContinueUse = false;
